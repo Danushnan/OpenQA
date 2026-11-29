@@ -2,7 +2,7 @@ from dataset import Dataset
 from vectordb import VectorDB
 from llm import LLM
 from tracking import save_run
-
+from decomposition import decompose_question
 def main():
     print("Initialising VectorDB")
     db = VectorDB()
@@ -26,7 +26,10 @@ def main():
     runs = []
     sample = dataset.df_train.iloc[:1]
     for id, question, ground_truth in zip(sample["id"], sample["question"], sample["answer"]):
-        answers = db.query_db(query=question, n_results=3)
+        question_list = decompose_question(llm_client=mistral, question=question, question_id=id)
+        answers = []
+        for q in question_list:
+            answers.extend(db.query_db(query=q, n_results=3))
         context = "\n\n".join(
             f"Document {index + 1}:\n{answer["documents"]}"
             for index, answer in enumerate(answers)
