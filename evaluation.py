@@ -15,6 +15,9 @@ def normalise_answer(text):
 
     return " ".join(words)
 
+def calculate_em(prediction, reference):
+    return normalise_answer(prediction) == normalise_answer(reference)
+
 def calculate_token_f1(prediction, reference):
     prediction_tokens = normalise_answer(prediction).split()
     reference_tokens = normalise_answer(reference).split()
@@ -40,17 +43,26 @@ def evaluate_model_answers(results):
     references = [result["ground_truth"] for result in results]
 
     rouge_scores = rouge.compute(predictions=predictions, references=references)
+
     meteor_scores = meteor.compute(predictions=predictions, references=references)
+
     bleu_scores =[sentence_bleu([reference.split()], prediction.split(), smoothing_function=SmoothingFunction().method1) 
                   for prediction, reference in zip(predictions, references)]
+    
     bleurt_scores = bleurt.compute(predictions=predictions, references=references)
+
     token_f1 = [calculate_token_f1(prediction, reference)
                 for prediction, reference in zip(predictions, references)]
-    bert_precision, bert_recall, bert_f1 = bert_score(predictions, references, lang="en")
     
+    bert_precision, bert_recall, bert_f1 = bert_score(predictions, references, lang="en")
+
+    em = [calculate_em(prediction, reference) 
+                 for prediction, reference in zip(predictions, references)]
+
     avg_bleu = np.mean(bleu_scores)
     avg_bleurt = np.mean(bleurt_scores["scores"])
     avg_token_f1 = np.mean(token_f1)
+    avg_em = np.mean(em)
 
     return {
         "rouge_1": float(rouge_scores["rouge1"]),
@@ -62,7 +74,8 @@ def evaluate_model_answers(results):
         "token_f1": float(avg_token_f1),
         "bert_score_precision": bert_precision.mean().item(),
         "bert_score_recall": bert_recall.mean().item(),
-        "bert_score_f1": bert_f1.mean().item()
+        "bert_score_f1": bert_f1.mean().item(),
+        "em": float(avg_em)
     }
 
 def main():
@@ -76,7 +89,7 @@ def main():
     evaluation = evaluate_model_answers(experiment["runs"])
     experiment = {
         "configuration": experiment["configuration"],
-        "evaluation": experiment["evaluation"],
+        "evaluation": evaluation,
         "runs": experiment["runs"]
     }
 
