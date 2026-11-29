@@ -56,6 +56,8 @@ def main():
             """
         response = mistral.response(prompt, id)
         print(f"Question: {question}")
+        print(f"Decomposed Questions: {question_list}")
+        print(f"Selected Evidence: {context}")
         print(f"Answer: {response}\n")
 
         run = {
