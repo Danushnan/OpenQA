@@ -30,8 +30,8 @@ class BaseRAG(ABC):
         runs = []
         sample = self.dataset.df_test.iloc[:sample_size]
         
-        for id, question, ground_truth in zip(sample["id"], sample["question"], sample["answer"]):
-            print(f"\nRunning [{self.name}] on Question: {question}")
+        for index, (id, question, ground_truth) in enumerate(zip(sample["id"], sample["question"], sample["answer"])):
+            print(f"\n[{index+1}/{len(sample)}] Running [{self.name}] on Question: {question}")
             
             response, answers, prompt, extra_metadata = self.run_query(question, id)
             

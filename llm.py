@@ -26,8 +26,8 @@ class LLM:
         dataset.load_hotpot()
         sample = dataset.df_test.iloc[:sample_size]
            
-        for id, question, ground_truth in zip(sample["id"], sample["question"], sample["answer"]):
-            print(f"\nRunning [{strategy} Shot Prompting] on Question: {question}")
+        for index, (id, question, ground_truth) in enumerate(zip(sample["id"], sample["question"], sample["answer"])):
+            print(f"\n[{index+1}/{len(sample)}] Running [{strategy} Shot Prompting] on Question: {question}")
 
             if strategy == "Zero":
                 prompt = f"""
