@@ -42,20 +42,27 @@ def evaluate_model_answers(results):
     predictions = [result["response"] for result in results]
     references = [result["ground_truth"] for result in results]
 
+    print("Calculating Rouge")
     rouge_scores = rouge.compute(predictions=predictions, references=references)
 
+    print("Calculating Meteor")
     meteor_scores = meteor.compute(predictions=predictions, references=references)
 
+    print("Calculating Bleu")
     bleu_scores =[sentence_bleu([reference.split()], prediction.split(), smoothing_function=SmoothingFunction().method1) 
                   for prediction, reference in zip(predictions, references)]
-    
+
+    print("Calculating Bleurt")
     bleurt_scores = bleurt.compute(predictions=predictions, references=references)
 
+    print("Calculating Token F1")
     token_f1 = [calculate_token_f1(prediction, reference)
                 for prediction, reference in zip(predictions, references)]
-    
+
+    print("Calculating Bert Metrics")
     bert_precision, bert_recall, bert_f1 = bert_score(predictions, references, lang="en")
 
+    print("Calculating Exact Match")
     em = [calculate_em(prediction, reference) 
                  for prediction, reference in zip(predictions, references)]
 

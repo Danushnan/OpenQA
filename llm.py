@@ -24,7 +24,7 @@ class LLM:
     def run(self, dataset, sample_size=1, strategy="Zero"):
         runs = []
         dataset.load_hotpot()
-        sample = dataset.df_train.iloc[:sample_size]
+        sample = dataset.df_test.iloc[:sample_size]
            
         for id, question, ground_truth in zip(sample["id"], sample["question"], sample["answer"]):
             print(f"\nRunning [{strategy} Shot Prompting] on Question: {question}")

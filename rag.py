@@ -28,7 +28,7 @@ class BaseRAG(ABC):
 
     def run(self, sample_size=1):
         runs = []
-        sample = self.dataset.df_train.iloc[:sample_size]
+        sample = self.dataset.df_test.iloc[:sample_size]
         
         for id, question, ground_truth in zip(sample["id"], sample["question"], sample["answer"]):
             print(f"\nRunning [{self.name}] on Question: {question}")
