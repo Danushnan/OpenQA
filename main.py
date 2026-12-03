@@ -4,7 +4,7 @@ from llm import LLM
 from rag import StandardRAG, DecomposedRAG  # Import your strategies
 from tracking import save_run
 
-NUM_RUNS = 100
+SAMPLE_SIZE = None
 TOP_K = 3
 
 def main():
@@ -16,9 +16,10 @@ def main():
     print("Loading Dataset")
     dataset = Dataset()
     
-    rag_strategy = DecomposedRAG(dataset=dataset, vectordb=db, llm=mistral, top_k=3)
-    rag_strategy.initialize_pipeline()
-    experiment = rag_strategy.run(sample_size=1)
+    # rag_strategy = StandardRAG(dataset=dataset, vectordb=db, llm=mistral, top_k=TOP_K)
+    # rag_strategy.initialize_pipeline()
+    # experiment = rag_strategy.run(sample_size=SAMPLE_SIZE)
+    experiment = mistral.run(sample_size=SAMPLE_SIZE, dataset=dataset)
     save_run(experiment)
 
 if __name__ == "__main__":

@@ -92,7 +92,7 @@ class StandardRAG(BaseRAG):
         Answer:
         """
         
-        response = self.llm.response(prompt, id)
+        response = self.llm.response(prompt)
         return response, answers, prompt, {}
 
 
@@ -133,7 +133,7 @@ class DecomposedRAG(BaseRAG):
         Answer:
         """
         
-        response = self.llm.response(prompt, id)
+        response = self.llm.response(prompt)
         print(f"Decomposed Questions: {question_list}")
         print(f"Selected Evidence: {context}")
         
