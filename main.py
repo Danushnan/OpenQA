@@ -4,6 +4,9 @@ from llm import LLM
 from rag import StandardRAG, DecomposedRAG  # Import your strategies
 from tracking import save_run
 
+NUM_RUNS = 100
+TOP_K = 3
+
 def main():
 
     print("Initialising VectorDB")
