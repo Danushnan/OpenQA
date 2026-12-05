@@ -47,7 +47,7 @@ def calculate_token_f1(prediction, reference):
 
     return 2 * precision * recall / (precision + recall)
 
-def evaluate_model_answers(results):
+def evaluate_model_answers(results, measure_bleurt=False, measure_bert=False):
     predictions = [result["response"] for result in results]
     references = [result["ground_truth"] for result in results]
 
@@ -61,48 +61,54 @@ def evaluate_model_answers(results):
     bleu_scores =[sentence_bleu([reference.split()], prediction.split(), smoothing_function=SmoothingFunction().method1) 
                   for prediction, reference in zip(predictions, references)]
 
-    print("Calculating Bleurt")
-    bleurt_scores = bleurt.compute(predictions=predictions, references=references)
-
     print("Calculating Token F1")
     token_f1 = [calculate_token_f1(prediction, reference)
                 for prediction, reference in zip(predictions, references)]
-
-    print("Calculating Bert Metrics")
-    bert_precision, bert_recall, bert_f1 = bert_score(predictions, references, lang="en")
 
     print("Calculating Exact Match")
     em = [calculate_em(prediction, reference) 
                  for prediction, reference in zip(predictions, references)]
 
     avg_bleu = np.mean(bleu_scores)
-    avg_bleurt = np.mean(bleurt_scores["scores"])
     avg_token_f1 = np.mean(token_f1)
     avg_em = np.mean(em)
 
-    return {
+    evaluation =  {
         "rouge_1": float(rouge_scores["rouge1"]),
         "rouge_2": float(rouge_scores["rouge2"]),
         "rouge_l": float(rouge_scores["rougeL"]),
         "bleu": float(avg_bleu),
         "meteor": float(meteor_scores["meteor"]),
-        "bleurt": float(avg_bleurt),
         "token_f1": float(avg_token_f1),
-        "bert_score_precision": bert_precision.mean().item(),
-        "bert_score_recall": bert_recall.mean().item(),
-        "bert_score_f1": bert_f1.mean().item(),
         "em": float(avg_em)
     }
+
+    if measure_bleurt:
+        print("Calculating Bleurt")
+        bleurt_scores = bleurt.compute(predictions=predictions, references=references)
+        avg_bleurt = np.mean(bleurt_scores["scores"])
+        evaluation["bleurt"] = float(avg_bleurt)
+
+    if measure_bert:
+        print("Calculating Bert Metrics")
+        bert_precision, bert_recall, bert_f1 = bert_score(predictions, references, lang="en")
+        evaluation["bert_score_precision"] = bert_precision.mean().item()
+        evaluation["bert_score_recall"] = bert_recall.mean().item()
+        evaluation["bert_score_f1"] = bert_f1.mean().item()
+
+    return evaluation
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("experiment", help="Path to experiment JSON file")
+    parser.add_argument("--bleurt", action="store_true", help="Measure bleurt metric")
+    parser.add_argument("--bert", action="store_true", help="Measure bert metric")
     args = parser.parse_args()
 
     with open(args.experiment, "r") as f:
         experiment = json.load(f)
 
-    evaluation = evaluate_model_answers(experiment["runs"])
+    evaluation = evaluate_model_answers(experiment["runs"], measure_bert=args.bert, measure_bleurt=args.bleurt)
     experiment = {
         "configuration": experiment["configuration"],
         "evaluation": evaluation,

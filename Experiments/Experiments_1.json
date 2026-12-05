@@ -3,6 +3,15 @@
       "strategy_name": "Zero Shot Prompting",
       "llm_model": "ministral-3b-latest"
    },
+   "evaluation": {
+      "rouge_1": 0.20049418403961394,
+      "rouge_2": 0.08136969428462798,
+      "rouge_l": 0.19909527260528093,
+      "bleu": 0.028609123670238195,
+      "meteor": 0.14737549020868862,
+      "token_f1": 0.19568715547630505,
+      "em": 0.11708305199189736
+   },
    "runs": [
       {
          "id": "5a8b57f25542995d1e6f1371",
