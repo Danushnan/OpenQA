@@ -2,6 +2,10 @@ import os
 from settings import settings
 from mistralai.client import Mistral
 from tracking import log_tokens
+from pydantic import BaseModel, Field
+
+class HotpotAnswer(BaseModel):
+    answer: str = Field(description="The exact shot answer ONLY. DO NOT write a full sentence or repeat the question.")
 
 class LLM:
     def __init__(self, model="ministral-3b-latest"):
@@ -9,17 +13,20 @@ class LLM:
         
     def response(self, message: str):
         with Mistral(api_key=settings.MISTRAL_API_KEY) as mistral:
-            response = mistral.chat.complete(
+            response = mistral.chat.parse(
                 model=self.model,
                 messages=[
                     {
                         "role": "user",
                         "content": message
                     }
-                ]
+                ],
+                response_format=HotpotAnswer,
+                temperature=0,
+                max_tokens=100
             )
         log_tokens(model=self.model, response=response)
-        return response.choices[0].message.content
+        return response.choices[0].message.parsed.answer
 
     def run(self, dataset, sample_size=1, strategy="Zero"):
         runs = []
@@ -30,51 +37,29 @@ class LLM:
             print(f"\n[{index+1}/{len(sample)}] Running [{strategy} Shot Prompting] on Question: {question}")
 
             if strategy == "Zero":
-                prompt = f"""
-                You are a question-answering assistant.
-        
-                Answer the question.
-        
-                Instructions:
-                - Keep your answer concise.
-                - Return only the answer, without explanations.
-        
+                prompt = f"""Answer the following question.
                 Question:
-                {question}
-        
-                Answer:
-                """
+                {question}"""
             elif strategy == "Few":
-                prompt = f"""
-                You are a question-answering assistant.
+                prompt = f"""Answer the following question.
 
-                Answer the question.
+                Examples:
 
-                Here are some examples:
+                Question: The Oberoi family is part of a hotel company that has a head office in what city?
+                Answer: Delhi
 
-                Question: What is the capital of France?
-                Answer: Paris
+                Question: Which band was formed earlier, LostAlone or Guster?
+                Answer: Guster
 
-                Question: Who wrote the novel Pride and Prejudice?
-                Answer: Jane Austen
-
-                Question: What is the largest planet in our solar system?
-                Answer: Jupiter
-
-                Instructions:
-                - Keep your answer concise.
-                - Return only the answer, without explanations.
+                ---
 
                 Question:
-                {question}
-
-                Answer:
-                """
+                {question}"""
             else:
                 raise ValueError(f"Unknown Strategy: {strategy}")
             
             response = self.response(prompt)
-            
+
             print(f"Answer: {response}\n")
 
             run = {

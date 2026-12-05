@@ -12,7 +12,7 @@ def decompose_question(llm_client, question: str, question_id: str) -> list[str]
         Complex Question: {question}
         """
 
-    raw_response = llm_client.response(prompt, question_id).strip()
+    raw_response = llm_client.response(prompt).strip()
 
     if raw_response.startswith("```"):
         raw_response = raw_response.strip("`").replace("json\n", "").strip()

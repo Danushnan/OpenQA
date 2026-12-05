@@ -71,26 +71,22 @@ class StandardRAG(BaseRAG):
             for index, answer in enumerate(answers)
         )
         
-        prompt = f"""
-        You are a question-answering assistant.
+        prompt = f"""Answer the following question.
+        Examples:
 
-        Answer the question using only the provided context.
+        Question: The Oberoi family is part of a hotel company that has a head office in what city?
+        Answer: Delhi
 
-        Instructions:
-        - Combine information from multiple documents when necessary.
-        - Do not make assumptions or introduce unsupported information.
-        - If the context is insufficient, answer "I don't know".
-        - Keep your answer concise.
-        - Return only the answer, without explanations.
+        Question: Which band was formed earlier, LostAlone or Guster?
+        Answer: Guster
+        ---
 
         Context:
         {context}
 
         Question:
         {question}
-
-        Answer:
-        """
+        Reasoning:"""
         
         response = self.llm.response(prompt)
         return response, answers, prompt, {}
@@ -112,26 +108,22 @@ class DecomposedRAG(BaseRAG):
             for index, answer in enumerate(answers)
         )
         
-        prompt = f"""
-        You are a question-answering assistant.
+        prompt = f"""Answer the following question.
+        Examples:
 
-        Answer the question using only the provided context.
+        Question: The Oberoi family is part of a hotel company that has a head office in what city?
+        Answer: Delhi
 
-        Instructions:
-        - Combine information from multiple documents when necessary.
-        - Do not make assumptions or introduce unsupported information.
-        - If the context is insufficient, answer "I don't know".
-        - Keep your answer concise.
-        - Return only the answer, without explanations.
+        Question: Which band was formed earlier, LostAlone or Guster?
+        Answer: Guster
+        ---
 
         Context:
         {context}
 
         Question:
         {question}
-
-        Answer:
-        """
+        Reasoning:"""
         
         response = self.llm.response(prompt)
         print(f"Decomposed Questions: {question_list}")
