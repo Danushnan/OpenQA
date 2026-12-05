@@ -1,4 +1,5 @@
 import json
+from llm import DecomposedQuestions
 
 def decompose_question(llm_client, question: str, question_id: str) -> list[str]:
     prompt = f"""
@@ -12,12 +13,6 @@ def decompose_question(llm_client, question: str, question_id: str) -> list[str]
         Complex Question: {question}
         """
 
-    raw_response = llm_client.response(prompt).strip()
+    raw_response = llm_client.response(prompt, DecomposedQuestions)
 
-    if raw_response.startswith("```"):
-        raw_response = raw_response.strip("`").replace("json\n", "").strip()
-
-    try:
-        return json.loads(raw_response)
-    except json.JSONDecodeError:
-        return [line.strip("- *1234567890. ") for line in raw_response.split("\n") if line.strip()]
+    return raw_response.questions

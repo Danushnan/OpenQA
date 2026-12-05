@@ -26,6 +26,32 @@ class BaseRAG(ABC):
     def run_query(self, question, id):
         pass
 
+    def create_prompt(self, question, context):
+        return f"""You are a question answering assistant. Answer the question using the provided context.
+
+Instructions:
+- Use the context as your main source of information
+- Combine information from multiple documents if necessary
+- If the context does not have enough evidence, provide your best answer based on the current evidence
+- Return only the shortest exact answer. Do not explain your reasoning or repeat the question
+
+Examples:
+
+Question: The Oberoi family is part of a hotel company that has a head office in what city?
+Answer: Delhi
+
+Question: Which band was formed earlier, LostAlone or Guster?
+Answer: Guster
+---
+
+Context:
+{context}
+
+Question:
+{question}
+
+Answer:"""
+
     def run(self, sample_size=1):
         runs = []
         sample = self.dataset.df_test.iloc[:sample_size]
@@ -71,24 +97,9 @@ class StandardRAG(BaseRAG):
             for index, answer in enumerate(answers)
         )
         
-        prompt = f"""Answer the following question.
-        Examples:
+        prompt = self.create_prompt(question, context)
 
-        Question: The Oberoi family is part of a hotel company that has a head office in what city?
-        Answer: Delhi
-
-        Question: Which band was formed earlier, LostAlone or Guster?
-        Answer: Guster
-        ---
-
-        Context:
-        {context}
-
-        Question:
-        {question}
-        Reasoning:"""
-        
-        response = self.llm.response(prompt)
+        response = self.llm.response(prompt).answer
         return response, answers, prompt, {}
 
 
@@ -108,24 +119,9 @@ class DecomposedRAG(BaseRAG):
             for index, answer in enumerate(answers)
         )
         
-        prompt = f"""Answer the following question.
-        Examples:
-
-        Question: The Oberoi family is part of a hotel company that has a head office in what city?
-        Answer: Delhi
-
-        Question: Which band was formed earlier, LostAlone or Guster?
-        Answer: Guster
-        ---
-
-        Context:
-        {context}
-
-        Question:
-        {question}
-        Reasoning:"""
+        prompt = self.create_prompt(question, context)
         
-        response = self.llm.response(prompt)
+        response = self.llm.response(prompt).answer
         print(f"Decomposed Questions: {question_list}")
         print(f"Selected Evidence: {context}")
         

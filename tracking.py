@@ -9,7 +9,8 @@ FIELDNAMES = ["model", "in_tok", "out_tok", "tot_toks", "cumulative_toks"]
 
 # Model: (input price per million tokens, output price per million tokens)
 PRICES = {
-    "ministral-3b-latest": (0.1, 0.1)
+    "ministral-3b-latest": (0.1, 0.1),
+    "mistral-small-latest": (0.15, 0.6)
 }
 
 

@@ -7,11 +7,14 @@ from pydantic import BaseModel, Field
 class HotpotAnswer(BaseModel):
     answer: str = Field(description="The exact shot answer ONLY. DO NOT write a full sentence or repeat the question.")
 
+class DecomposedQuestions(BaseModel):
+    questions: list[str] = Field(description="Ordered list of single hop questions")
+
 class LLM:
     def __init__(self, model="ministral-3b-latest"):
         self.model = model
         
-    def response(self, message: str):
+    def response(self, message: str, response_format=HotpotAnswer):
         with Mistral(api_key=settings.MISTRAL_API_KEY) as mistral:
             response = mistral.chat.parse(
                 model=self.model,
@@ -21,12 +24,11 @@ class LLM:
                         "content": message
                     }
                 ],
-                response_format=HotpotAnswer,
-                temperature=0,
-                max_tokens=100
+                response_format=response_format,
+                temperature=0
             )
         log_tokens(model=self.model, response=response)
-        return response.choices[0].message.parsed.answer
+        return response.choices[0].message.parsed
 
     def run(self, dataset, sample_size=1, strategy="Zero"):
         runs = []
@@ -38,8 +40,17 @@ class LLM:
 
             if strategy == "Zero":
                 prompt = f"""Answer the following question.
+                
+                Instructions:
+                - Determine key information necessary to answer the question
+                - Use your knowledge to connect relevant facts if necessary
+                - Return the shortest correct answer
+                - Do not explain the reasoning or repeat the question
+
                 Question:
-                {question}"""
+                {question}
+                
+                Answer:"""
             elif strategy == "Few":
                 prompt = f"""Answer the following question.
 
@@ -58,7 +69,7 @@ class LLM:
             else:
                 raise ValueError(f"Unknown Strategy: {strategy}")
             
-            response = self.response(prompt)
+            response = self.response(prompt, HotpotAnswer).answer
 
             print(f"Answer: {response}\n")
 

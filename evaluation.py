@@ -1,19 +1,28 @@
+import re
 import nltk
 import json
 import numpy as np
 import argparse
+import string
 from evaluate import load
 from nltk.translate.bleu_score import sentence_bleu, SmoothingFunction
 from bert_score import score as bert_score
 from collections import Counter
 
-def normalise_answer(text):
-    text = text.lower()
-    text = "".join(char for char in text if char.isalnum() or char.isspace())
-    words = text.split()
-    words = [word for word in words if word not in {"a", "an", "the"}]
+def normalise_answer(s):
+    def remove_articles(text):
+        return re.sub(r'\b(a|an|the)\b', ' ', text)
 
-    return " ".join(words)
+    def white_space_fix(text):
+        return ' '.join(text.split())
+
+    def remove_punc(text):
+        exclude = set(string.punctuation)
+        return ''.join(ch for ch in text if ch not in exclude)
+
+    def lower(text):
+        return text.lower()
+    return white_space_fix(remove_articles(remove_punc(lower(s))))
 
 def calculate_em(prediction, reference):
     return normalise_answer(prediction) == normalise_answer(reference)
