@@ -1,6 +1,7 @@
 datasets
 pandas
-chromadb
+faiss-cpu>=1.12
+numpy
 sentence-transformers
 tqdm
 huggingface_hub
@@ -8,3 +9,4 @@ pyarrow
 torch
 mistralai
 pydantic
+pydantic-settings
