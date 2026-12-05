@@ -1,23 +1,29 @@
 import gc
 import time
-import chromadb
+import os
 import torch
 from sentence_transformers import SentenceTransformer
 from tqdm import tqdm
+from faiss_store import FaissStore
 
 class VectorDB:
-    def __init__(self, model_name: str = "BAAI/bge-large-en-v1.5"):
-        self.client = chromadb.PersistentClient(path="./vectordb")
+    def __init__(self, model_name: str = "BAAI/bge-large-en-v1.5", db_path: str = "faiss_db"):
         self.model_name = model_name
         self.model = SentenceTransformer(
             model_name,
             device="cuda" if torch.cuda.is_available() else "cpu",
             model_kwargs={"torch_dtype": torch.float16},
         )
-        self.collection = self.client.get_or_create_collection(
-            name="hotpot",
-            metadata={"hnsw:space": "cosine"},
-        )
+        if os.path.exists(db_path):
+            self.store = FaissStore.open(db_path)
+        else:
+            print(f"WARNING: no vector store at {db_path}; creating an empty one. "
+                  "Run `python download_db.py` to restore the precomputed embeddings instead.")
+            self.store = FaissStore.create(db_path, self.model.get_sentence_embedding_dimension())
+            self.store.save()
+
+    def count(self) -> int:
+        return self.store.count()
 
     def add_chunks(
         self,
@@ -44,9 +50,7 @@ class VectorDB:
             batch_idx = sorted_indices[i : i + db_batch_size]
             candidate_ids = [str(chunks[idx]["id"]) for idx in batch_idx]
 
-            existing_ids = set(
-                self.collection.get(ids=candidate_ids, include=[])["ids"]
-            )
+            existing_ids = self.store.existing_ids(candidate_ids)
             filtered_idx = [
                 idx
                 for idx in batch_idx
@@ -70,25 +74,21 @@ class VectorDB:
                     batch_size=gpu_batch_size,
                     normalize_embeddings=True,
                     show_progress_bar=False,
-                ).tolist()
+                )
 
             torch.cuda.empty_cache()
 
-            self.collection.add(
-                ids=ids,
-                embeddings=embeddings,
-                documents=documents,
-                metadatas=metadatas,
-            )
+            self.store.add_batch(ids, documents, embeddings, metadatas)
 
             del ids, documents, metadatas, embeddings
             progress_bar.update(len(batch_idx))
 
         progress_bar.close()
+        self.store.save()
         gc.collect()
         elapsed = time.perf_counter() - start
         print(
-            f"Done! Total collection count: {self.collection.count()} (took {elapsed:.2f}s)"
+            f"Done! Total collection count: {self.count()} (took {elapsed:.2f}s)"
         )
 
     def query_db(
@@ -98,21 +98,14 @@ class VectorDB:
     ) -> list[dict]:
         
         with torch.inference_mode():
-            embeddings = self.model.encode(
+            embedding = self.model.encode(
                 query,
                 normalize_embeddings=True
-            ).tolist()
+            )
 
         torch.cuda.empty_cache()
 
-        results = self.collection.query(
-            query_embeddings=embeddings,
-            n_results=n_results
-        )
-
         return [
-            {"id": results["ids"][0][index],
-             "distances": results["distances"][0][index],
-             "documents": results["documents"][0][index]
-             }
-            for index in range(n_results)]
+            {"id": hit["id"], "distances": hit["distance"], "documents": hit["document"]}
+            for hit in self.store.search(embedding, n_results)
+        ]
