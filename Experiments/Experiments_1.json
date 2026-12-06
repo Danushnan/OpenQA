@@ -4,13 +4,25 @@
       "llm_model": "ministral-3b-latest"
    },
    "evaluation": {
-      "rouge_1": 0.20049418403961394,
-      "rouge_2": 0.08136969428462798,
-      "rouge_l": 0.19909527260528093,
+      "rouge_1": 0.20071470681588366,
+      "rouge_2": 0.08129615120675146,
+      "rouge_l": 0.19880397280973922,
       "bleu": 0.028609123670238195,
       "meteor": 0.14737549020868862,
       "token_f1": 0.19568715547630505,
-      "em": 0.11708305199189736
+      "em": 0.11708305199189736,
+      "bleurt": -0.8313091093149844,
+      "bert_score_precision": 0.8751581311225891,
+      "bert_score_recall": 0.882753312587738,
+      "bert_score_f1": 0.8782151341438293,
+      "rouge_time_seconds": 1.4868579969988787,
+      "meteor_time_seconds": 6.901769688996865,
+      "bleu_time_seconds": 0.3236462640015816,
+      "token_f1_time_seconds": 0.10399072800282738,
+      "em_time_seconds": 0.06766589400285739,
+      "bleurt_time_seconds": 38.90679611899759,
+      "bert_score_time_seconds": 25.254130439996516,
+      "total_evaluation_time_seconds": 73.04800725399764
    },
    "runs": [
       {

@@ -5,6 +5,27 @@
       "retrieval_model": "BAAI/bge-large-en-v1.5",
       "llm_model": "ministral-3b-latest"
    },
+   "evaluation": {
+      "rouge_1": 0.44599381264013166,
+      "rouge_2": 0.22807481701305232,
+      "rouge_l": 0.44517713294555716,
+      "bleu": 0.11509480383865034,
+      "meteor": 0.3245206462692918,
+      "token_f1": 0.43724072893181953,
+      "em": 0.328,
+      "bleurt": -0.15743365758284927,
+      "bert_score_precision": 0.9213798642158508,
+      "bert_score_recall": 0.9182941317558289,
+      "bert_score_f1": 0.9195101857185364,
+      "rouge_time_seconds": 0.26865016800002195,
+      "meteor_time_seconds": 2.852005689001089,
+      "bleu_time_seconds": 0.033210637000593124,
+      "token_f1_time_seconds": 0.010151133999897866,
+      "em_time_seconds": 0.0063526839985570405,
+      "bleurt_time_seconds": 6.339404731999821,
+      "bert_score_time_seconds": 3.9917436609975994,
+      "total_evaluation_time_seconds": 13.502965504998429
+   },
    "runs": [
       {
          "id": "5a8b57f25542995d1e6f1371",
