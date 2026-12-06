@@ -3,6 +3,27 @@
       "strategy_name": "Zero Shot Prompting",
       "llm_model": "ministral-3b-latest"
    },
+   "evaluation": {
+      "rouge_1": 0.21686127187425164,
+      "rouge_2": 0.08851273346536505,
+      "rouge_l": 0.2158949678819566,
+      "bleu": 0.05099619723662119,
+      "meteor": 0.14719501007821018,
+      "token_f1": 0.20847819127896525,
+      "em": 0.138,
+      "bleurt": -0.569547880038619,
+      "bert_score_precision": 0.8969224691390991,
+      "bert_score_recall": 0.8950310945510864,
+      "bert_score_f1": 0.8956304788589478,
+      "rouge_time_seconds": 0.32810431300094933,
+      "meteor_time_seconds": 3.443483359998936,
+      "bleu_time_seconds": 0.03610265099996468,
+      "token_f1_time_seconds": 0.014144960001431173,
+      "em_time_seconds": 0.006876628998725209,
+      "bleurt_time_seconds": 8.295540743998572,
+      "bert_score_time_seconds": 5.776476376999199,
+      "total_evaluation_time_seconds": 17.901883431997703
+   },
    "runs": [
       {
          "id": "5a8b57f25542995d1e6f1371",

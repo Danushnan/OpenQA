@@ -3,6 +3,27 @@
       "strategy_name": "Few Shot Prompting",
       "llm_model": "ministral-3b-latest"
    },
+   "evaluation": {
+      "rouge_1": 0.21274809206494,
+      "rouge_2": 0.08198988095238094,
+      "rouge_l": 0.21208347871545652,
+      "bleu": 0.04883713161123157,
+      "meteor": 0.14177068651895752,
+      "token_f1": 0.20649950655066754,
+      "em": 0.134,
+      "bleurt": -0.5572616892047226,
+      "bert_score_precision": 0.901153564453125,
+      "bert_score_recall": 0.8959429860115051,
+      "bert_score_f1": 0.8981812000274658,
+      "rouge_time_seconds": 0.27287693600010243,
+      "meteor_time_seconds": 2.929564128000493,
+      "bleu_time_seconds": 0.03526956199857523,
+      "token_f1_time_seconds": 0.034449266000592615,
+      "em_time_seconds": 0.02292040999964229,
+      "bleurt_time_seconds": 7.531464124997001,
+      "bert_score_time_seconds": 4.563085530000535,
+      "total_evaluation_time_seconds": 15.39086276099988
+   },
    "runs": [
       {
          "id": "5a8b57f25542995d1e6f1371",
