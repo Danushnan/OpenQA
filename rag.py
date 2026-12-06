@@ -16,8 +16,8 @@ class BaseRAG(ABC):
         print("Creating Chunks")
         chunks = self.dataset.create_chunks()
 
-        print(f"Current DB count: {self.vectordb.collection.count()}")
-        if self.vectordb.collection.count() < len(chunks):
+        print(f"Current DB count: {self.vectordb.count()}")
+        if self.vectordb.count() < len(chunks):
             self.vectordb.add_chunks(chunks)
         else:
             print("All chunks already indexed!")
