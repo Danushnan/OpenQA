@@ -5,14 +5,14 @@ from rag import StandardRAG, DecomposedRAG  # Import your strategies
 from tracking import save_run
 
 SAMPLE_SIZE = 1000
-TOP_K = 5
+TOP_K = 3
 
 def main():
 
     print("Initialising VectorDB")
     db = VectorDB()
     print("Initialising Mistral")
-    mistral = LLM()
+    mistral = LLM("mistral-small-latest")
     print("Loading Dataset")
     dataset = Dataset()
     
