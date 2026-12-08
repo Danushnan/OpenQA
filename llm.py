@@ -1,4 +1,5 @@
 import os
+import time
 from settings import settings
 from mistralai.client import Mistral
 from tracking import log_tokens
@@ -15,20 +16,25 @@ class LLM:
         self.model = model
         
     def response(self, message: str, response_format=HotpotAnswer):
-        with Mistral(api_key=settings.MISTRAL_API_KEY) as mistral:
-            response = mistral.chat.parse(
-                model=self.model,
-                messages=[
-                    {
-                        "role": "user",
-                        "content": message
-                    }
-                ],
-                response_format=response_format,
-                temperature=0
-            )
-        log_tokens(model=self.model, response=response)
-        return response.choices[0].message.parsed
+        for i in range(3):
+            try:
+                print(f"Attempt {i+1}/3")
+                with Mistral(api_key=settings.MISTRAL_API_KEY) as mistral:
+                    response = mistral.chat.parse(
+                        model=self.model,
+                        messages=[
+                            {
+                                "role": "user",
+                                "content": message
+                            }
+                        ],
+                        response_format=response_format,
+                        temperature=0
+                    )
+                log_tokens(model=self.model, response=response)
+                return response.choices[0].message.parsed
+            except Exception as e:
+                time.sleep(3)
 
     def run(self, dataset, sample_size=1, strategy="Zero"):
         runs = []
