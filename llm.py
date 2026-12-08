@@ -3,6 +3,9 @@ from settings import settings
 from mistralai.client import Mistral
 from tracking import log_tokens
 from pydantic import BaseModel, Field
+import json
+import time
+import re
 
 class HotpotAnswer(BaseModel):
     answer: str = Field(description="The exact shot answer ONLY. DO NOT write a full sentence or repeat the question.")
@@ -90,3 +93,54 @@ class LLM:
             "runs": runs
         }
         return experiment
+
+class BatchedLLM(LLM):
+    def __init__(self, model: str = "ministral-3b-latest"):
+        super().__init__(model=model)
+        self._client = Mistral(api_key=settings.MISTRAL_API_KEY)
+
+    def response_with_metrics(
+        self,
+        message: str,
+        response_format=HotpotAnswer,
+        max_tokens: int = 128,
+        max_retries: int = 5,
+    ):
+        for attempt in range(max_retries):
+            try:
+                t0 = time.perf_counter()
+                resp = self._client.chat.parse(
+                    model=self.model,
+                    messages=[{"role": "user", "content": message}],
+                    response_format=response_format,
+                    temperature=0,
+                    max_tokens=max_tokens,
+                )
+                lat_ms = (time.perf_counter() - t0) * 1000.0
+                log_tokens(model=self.model, response=resp)
+                toks = getattr(resp.usage, "total_tokens", 0) or 0
+                return resp.choices[0].message.parsed, lat_ms, toks
+            except json.JSONDecodeError:
+                t0 = time.perf_counter()
+                resp = self._client.chat.complete(
+                    model=self.model,
+                    messages=[{"role": "user", "content": message}],
+                    temperature=0,
+                    max_tokens=max_tokens,
+                )
+                lat_ms = (time.perf_counter() - t0) * 1000.0
+                log_tokens(model=self.model, response=resp)
+                toks = getattr(resp.usage, "total_tokens", 0) or 0
+                raw = (resp.choices[0].message.content or "").strip()
+
+                if response_format is HotpotAnswer:
+                    m = re.search(r'"answer"\s*:\s*"([^"]*)', raw)
+                    ans = m.group(1) if m else raw.splitlines()[0].strip(' "{}')
+                    return HotpotAnswer(answer=ans), lat_ms, toks
+
+                lines = [ln.strip(' -•1234567890."[]{},') for ln in raw.splitlines() if ln.strip()]
+                return DecomposedQuestions(questions=lines[:2] or [raw]), lat_ms, toks
+            except Exception:
+                if attempt == max_retries - 1:
+                    raise
+                time.sleep(1.5 * (2 ** attempt))

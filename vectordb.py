@@ -19,7 +19,7 @@ class VectorDB:
         else:
             print(f"WARNING: no vector store at {db_path}; creating an empty one. "
                   "Run `python download_db.py` to restore the precomputed embeddings instead.")
-            self.store = FaissStore.create(db_path, self.model.get_sentence_embedding_dimension())
+            self.store = FaissStore.create(db_path, self.model.get_embedding_dimension())
             self.store.save()
 
     def count(self) -> int:
