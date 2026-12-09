@@ -1,0 +1,301 @@
+{
+  "case_1_twin_distractor": {
+    "total_found": 16,
+    "top_examples": [
+      {
+        "qid": "5a7c290c5542990527d55468",
+        "type": "bridge",
+        "question": "Lawton\u2013Fort Sill Regional Airport, a charter base for value airline Allegiant Air, is situated in which U.S. state?",
+        "answer": "Oklahoma",
+        "same_title_collapse": true,
+        "row4_cos": 0.9998,
+        "row4_docs": [
+          {
+            "row": 205798,
+            "id": "158234",
+            "title": "Lawton\u2013Fort Sill Regional Airport",
+            "raw_doc": "Title: Lawton\u2013Fort Sill Regional Airport\nSentences: Lawton\u2013Fort Sill Regional Airport (IATA: LAW,\u00a0ICAO: KLAW,\u00a0FAA LID: LAW) is a city owned airport two miles south of Lawton, in Comanche County, Oklahoma.  It is used for military aviation from nearby Fort Sill and Sheppard Air Force Base and is served by American Eagle.  Allegiant Air runs occasional charters to various destinations in the western United States."
+          },
+          {
+            "row": 206099,
+            "id": "331618",
+            "title": "Lawton\u2013Fort Sill Regional Airport",
+            "raw_doc": "Title: Lawton\u2013Fort Sill Regional Airport\nSentences: Lawton\u2013Fort Sill Regional Airport (IATA: LAW, ICAO: KLAW, FAA LID: LAW) is a city owned airport two miles south of Lawton, in Comanche County, Oklahoma.  It is used for military aviation from nearby Fort Sill and Sheppard Air Force Base and is served by American Eagle.  Allegiant Air runs occasional charters to various destinations in the western United States."
+          }
+        ],
+        "row5_cos": 0.6174,
+        "row5_docs": [
+          {
+            "row": 206099,
+            "id": "331618",
+            "title": "Lawton\u2013Fort Sill Regional Airport",
+            "raw_doc": "Title: Lawton\u2013Fort Sill Regional Airport\nSentences: Lawton\u2013Fort Sill Regional Airport (IATA: LAW, ICAO: KLAW, FAA LID: LAW) is a city owned airport two miles south of Lawton, in Comanche County, Oklahoma.  It is used for military aviation from nearby Fort Sill and Sheppard Air Force Base and is served by American Eagle.  Allegiant Air runs occasional charters to various destinations in the western United States."
+          },
+          {
+            "row": 154527,
+            "id": "27902",
+            "title": "Allegiant Air",
+            "raw_doc": "Title: Allegiant Air\nSentences: Allegiant Air is an American low-cost airline that operates scheduled and charter flights.  It is wholly owned by Allegiant Travel Company (NASDAQ: ALGT ), a publicly traded company with 3,700 employees and over $2.6 billion USD market capitalization.  The corporate headquarters are in Summerlin, Nevada, a suburb of Las Vegas."
+          }
+        ]
+      },
+      {
+        "qid": "5a7652435542992d0ec060a5",
+        "type": "comparison",
+        "question": "Who was the first Russian composer to make a lasting impression internationally, Alessandro Scarlatti or Pyotr Ilyich Tchaikovsky?",
+        "answer": "Pyotr Ilyich Tchaikovsky",
+        "same_title_collapse": true,
+        "row4_cos": 0.9999,
+        "row4_docs": [
+          {
+            "row": 350220,
+            "id": "84136",
+            "title": "Pyotr Ilyich Tchaikovsky",
+            "raw_doc": "Title: Pyotr Ilyich Tchaikovsky\nSentences: Pyotr Ilyich Tchaikovsky ( ; Russian: \u041f\u0451\u0442\u0440 \u0418\u043b\u044c\u0438\u0301\u0447 \u0427\u0430\u0439\u043a\u043e\u0301\u0432\u0441\u043a\u0438\u0439 ; 25 April/7 May 1840\u00a0\u2013 25 October/6 November 1893), often anglicized as Peter Ilich Tchaikovsky, was a Russian composer of the romantic period, some of whose works are among the most popular music in the classical repertoire.  He was the first Russian composer whose music made a lasting impression internationally, bolstered by his appearances as a guest conductor in Europe and the United States.  Tchaikovsky was honored in 1884, by Emperor Alexander III, and awarded a lifetime pension."
+          },
+          {
+            "row": 350157,
+            "id": "36797",
+            "title": "Pyotr Ilyich Tchaikovsky",
+            "raw_doc": "Title: Pyotr Ilyich Tchaikovsky\nSentences: Pyotr Ilyich Tchaikovsky ( ; Russian: \u041f\u0451\u0442\u0440 \u0418\u043b\u044c\u0438\u0301\u0447 \u0427\u0430\u0439\u043a\u043e\u0301\u0432\u0441\u043a\u0438\u0439 ; 25 April/7 May 1840 \u2013 25 October/6 November 1893), often anglicized as Peter Ilich Tchaikovsky, was a Russian composer of the romantic period, some of whose works are among the most popular music in the classical repertoire.  He was the first Russian composer whose music made a lasting impression internationally, bolstered by his appearances as a guest conductor in Europe and the United States.  Tchaikovsky was honored in 1884, by Emperor Alexander III, and awarded a lifetime pension."
+          }
+        ],
+        "row5_cos": 0.6789,
+        "row5_docs": [
+          {
+            "row": 350157,
+            "id": "36797",
+            "title": "Pyotr Ilyich Tchaikovsky",
+            "raw_doc": "Title: Pyotr Ilyich Tchaikovsky\nSentences: Pyotr Ilyich Tchaikovsky ( ; Russian: \u041f\u0451\u0442\u0440 \u0418\u043b\u044c\u0438\u0301\u0447 \u0427\u0430\u0439\u043a\u043e\u0301\u0432\u0441\u043a\u0438\u0439 ; 25 April/7 May 1840 \u2013 25 October/6 November 1893), often anglicized as Peter Ilich Tchaikovsky, was a Russian composer of the romantic period, some of whose works are among the most popular music in the classical repertoire.  He was the first Russian composer whose music made a lasting impression internationally, bolstered by his appearances as a guest conductor in Europe and the United States.  Tchaikovsky was honored in 1884, by Emperor Alexander III, and awarded a lifetime pension."
+          },
+          {
+            "row": 145311,
+            "id": "10086",
+            "title": "Alessandro Scarlatti",
+            "raw_doc": "Title: Alessandro Scarlatti\nSentences: Pietro Alessandro Gaspare Scarlatti (2 May 1660 \u2013 22 October 1725) was an Italian Baroque composer, especially famous for his operas and chamber cantatas.  He is considered the founder of the Neapolitan school of opera.  He was the father of two other composers, Domenico Scarlatti and Pietro Filippo Scarlatti."
+          }
+        ]
+      },
+      {
+        "qid": "5a80541d5542996402f6a4d2",
+        "type": "bridge",
+        "question": "In what year did the Guild of Music Supervisors Awards recognize a British-American romantic drama film based on the 1952 romance novel \"The Price of Salt\" starring Cate Blanchett?",
+        "answer": "2016",
+        "same_title_collapse": false,
+        "row4_cos": 0.9126,
+        "row4_docs": [
+          {
+            "row": 301433,
+            "id": "61941",
+            "title": "Carol (film)",
+            "raw_doc": "Title: Carol (film)\nSentences: Carol is a 2015 British-American romantic drama film directed by Todd Haynes.  The screenplay, written by Phyllis Nagy, is based on the 1952 romance novel \"The Price of Salt\" (also known as \"Carol\") by Patricia Highsmith.  The film stars Cate Blanchett, Rooney Mara, Sarah Paulson, Jake Lacy, and Kyle Chandler.  Set in New York City during the early 1950s, \"Carol\" tells the story of a forbidden affair between an aspiring female photographer and an older woman going through a difficult divorce."
+          },
+          {
+            "row": 485033,
+            "id": "61938",
+            "title": "List of accolades received by Carol (film)",
+            "raw_doc": "Title: List of accolades received by Carol (film)\nSentences: \"Carol\" is a 2015 British-American romantic drama film directed by Todd Haynes.  The screenplay, written by Phyllis Nagy, is based on Patricia Highsmith's 1952 romance novel \"The Price of Salt\".  The film stars Cate Blanchett and Rooney Mara as Carol Aird and Therese Belivet, two women from different classes and backgrounds embarking on a lesbian relationship in early 1950s New York City.  Sarah Paulson, Kyle Chandler, and Jake Lacy feature in supporting roles.  \"Carol\" premiered in May at the 2015 Cannes Film Festival, where it won the Queer Palm and Mara tied for the Best Actress award.  It received a platform release in the United States, opening in four theaters on November 20, 2015 and going into wide release on January 15, 2016.  Its $62,037 per theater average was the third-highest opening average of the year and the best opening weekend of Haynes' films.  The film earned $40.3 million at worldwide box office on a production budget of $11.8 million."
+          }
+        ],
+        "row5_cos": 0.5155,
+        "row5_docs": [
+          {
+            "row": 187013,
+            "id": "30799",
+            "title": "Guild of Music Supervisors Awards",
+            "raw_doc": "Title: Guild of Music Supervisors Awards\nSentences: The Guild of Music Supervisors Awards recognize music supervisors in 14 categories, representing movies, television, games and trailers. \" Compton\", \"Carol\" and \"Furious 7\" were among the winners of the 2016 ceremony, while \"La la land\" of the 2017 ceremony.  The seventh annual ceremony took place at The Theatre at the Ace Hotel Los Angeles."
+          },
+          {
+            "row": 301433,
+            "id": "61941",
+            "title": "Carol (film)",
+            "raw_doc": "Title: Carol (film)\nSentences: Carol is a 2015 British-American romantic drama film directed by Todd Haynes.  The screenplay, written by Phyllis Nagy, is based on the 1952 romance novel \"The Price of Salt\" (also known as \"Carol\") by Patricia Highsmith.  The film stars Cate Blanchett, Rooney Mara, Sarah Paulson, Jake Lacy, and Kyle Chandler.  Set in New York City during the early 1950s, \"Carol\" tells the story of a forbidden affair between an aspiring female photographer and an older woman going through a difficult divorce."
+          }
+        ]
+      },
+      {
+        "qid": "5add0f635542994ed6169c56",
+        "type": "comparison",
+        "question": "Are The Man from Snowy River II and Miracle of the White Stallions filmed in different countries?",
+        "answer": "yes",
+        "same_title_collapse": false,
+        "row4_cos": 0.8847,
+        "row4_docs": [
+          {
+            "row": 44935,
+            "id": "245697",
+            "title": "Return to Snowy River",
+            "raw_doc": "Title: Return to Snowy River\nSentences: Return to Snowy River is the original motion picture soundtrack from the 1988 film \"The Man from Snowy River II\".  The soundtrack album is named after the American title for the film."
+          },
+          {
+            "row": 15015,
+            "id": "171390",
+            "title": "The Man from Snowy River II",
+            "raw_doc": "Title: The Man from Snowy River II\nSentences: The Man from Snowy River II is a 1988 Australian drama film, the sequel to the 1982 film \"The Man from Snowy River\"."
+          }
+        ],
+        "row5_cos": 0.5099,
+        "row5_docs": [
+          {
+            "row": 15015,
+            "id": "171390",
+            "title": "The Man from Snowy River II",
+            "raw_doc": "Title: The Man from Snowy River II\nSentences: The Man from Snowy River II is a 1988 Australian drama film, the sequel to the 1982 film \"The Man from Snowy River\"."
+          },
+          {
+            "row": 121061,
+            "id": "126371",
+            "title": "Miracle of the White Stallions",
+            "raw_doc": "Title: Miracle of the White Stallions\nSentences: Miracle of the White Stallions is a 1963 film released by Walt Disney starring Robert Taylor (playing Alois Podhajsky), Lilli Palmer, and Eddie Albert.  It is the story of the evacuation of the Lipizzaner horses from the Spanish Riding School in Vienna during World War II."
+          }
+        ]
+      },
+      {
+        "qid": "5a8b1a925542997f31a41c6e",
+        "type": "bridge",
+        "question": "The actor known for his role as \"Freddie\"  in The Deep Blue Sea won the Laurence Olivier Award for his role in which play?",
+        "answer": "Cymbeline",
+        "same_title_collapse": false,
+        "row4_cos": 0.8943,
+        "row4_docs": [
+          {
+            "row": 24359,
+            "id": "279296",
+            "title": "The Deep Blue Sea (1954 TV film)",
+            "raw_doc": "Title: The Deep Blue Sea (1954 TV film)\nSentences: The Deep Blue Sea is a 1954 British TV play based on the play by Terence Rattigan starring Kenneth More, reprising his role on stage."
+          },
+          {
+            "row": 387999,
+            "id": "265170",
+            "title": "The Deep Blue Sea (play)",
+            "raw_doc": "Title: The Deep Blue Sea (play)\nSentences: The Deep Blue Sea is a British stage play by Terence Rattigan from 1952.  Rattigan based his story and characters in part on his secret relationship with Kenny Morgan, and the aftermath following the end of their relationship.  The play was first performed in London on 6 March 1952, directed by Frith Banbury, and won praise for actress Peggy Ashcroft, who co-starred with Kenneth More.  In the USA, the Plymouth Theater staged the play in October 1952, with Margaret Sullavan.  The play with Sullavan subsequently transferred to Broadway, with its Broadway premiere on 5 November 1953, and running for 132 performances."
+          }
+        ],
+        "row5_cos": 0.5524,
+        "row5_docs": [
+          {
+            "row": 213831,
+            "id": "84883",
+            "title": "Tom Hiddleston",
+            "raw_doc": "Title: Tom Hiddleston\nSentences: Thomas William Hiddleston (born 9 February 1981) is an English actor, producer and musical performer.  At the beginning of his career, he appeared in West End theatre productions of \"Cymbeline\" (2007) and \"Ivanov\" (2008).  He won the Laurence Olivier Award for Best Newcomer in a Play for his role in \"Cymbeline\" and was also nominated for the same award for his role as Cassio in \"Othello\"."
+          },
+          {
+            "row": 316621,
+            "id": "6847",
+            "title": "The Deep Blue Sea (1955 film)",
+            "raw_doc": "Title: The Deep Blue Sea (1955 film)\nSentences: The Deep Blue Sea is a 1955 British drama film directed by Anatole Litvak, starring Vivien Leigh and Kenneth More and released by Twentieth Century Fox.  The picture was based on the play of the same name by Terence Rattigan.  Rattigan's play has also been filmed by Terence Davies with Rachel Weisz in the Vivien Leigh role of 'Hester' and Tom Hiddleston as 'Freddie'.  The movie tells the story of a woman unhappy in her passionless marriage leaving her husband for a younger and more ardent lover."
+          }
+        ]
+      }
+    ]
+  },
+  "case_2_zero_overlap_bridge": {
+    "total_found": 0,
+    "top_examples": []
+  },
+  "case_3_compression_failure": {
+    "total_found": 450,
+    "top_examples": [
+      {
+        "qid": "5a7b4073554299042af8f733",
+        "question": "Why did basketball player, \"The Process\" not play in the 77th season?",
+        "answer": "leg injury",
+        "p2_word_len": 296,
+        "hop2_rank": 142,
+        "hop2_cos_sim": 0.2891,
+        "hop1_seed_hit": {
+          "row": 252991,
+          "id": "40083",
+          "title": "Joel Embiid",
+          "raw_doc": "Title: Joel Embiid\nSentences: Joel Hans Embiid ( ; born 16 March 1994) is a Cameroonian professional basketball player for the Philadelphia 76ers of the National Basketball Association (NBA).  After one year of college basketball at the University of Kansas, he was drafted with the third overall pick in the 2014 NBA draft by the 76ers.  He has nicknamed himself \"The Process\" in response to a refrain from 76ers fans during the Sam Hinkie-era to \"trust the process\"."
+        },
+        "hop2_missed_target": {
+          "row": 508106,
+          "id": "40084",
+          "title": "2015\u201316 Philadelphia 76ers season",
+          "raw_doc": "Title: 2015\u201316 Philadelphia 76ers season\nSentences: The 2015\u201316 Philadelphia 76ers season was the 77th season of the franchise in the National Basketball Association (NBA).  It was also the second straight season that Joel Embiid, their third pick in the 2014 NBA draft, would not suit up for the 76ers due to a leg injury.  Philadelphia broke the record for the longest losing streak in American professional sports history with 27 straight losses over this season and last season with a 114\u2013116 loss to the Houston Rockets.  The losing streak would reach to 28 games (with the 18 straight losses tying the record for longest opening season losing streak with the 2009\u201310 New Jersey Nets) before getting their first victory at home against the Los Angeles Lakers, which was also Kobe Bryant's last game against the 76ers in Philadelphia.  Philadelphia would also hire former Phoenix Suns owner, coach, general manager, and four-time NBA Executive of the Year winner Jerry Colangelo on December 7, 2015 as their Chairman of Basketball Operations.  Eleven days later, former Denver Nuggets, Phoenix Suns, New York Knicks, and Los Angeles Lakers head coach Mike D'Antoni would join the team as an associate head coach.  Near the end of the season, general manager Sam Hinkie would announce his resignation from his position, being replaced by Jerry's son Bryan Colangelo before the end of the season.  Jerry would also announce his personal demotion from his original position afterwards.  They finished just one game shy of tying the NBA record for most losses in a season set by themselves during their 1972\u201373 season when they went 9\u201373.  However, it would be the season where Sam Hinkie's goal of \"The Process\" came into full fruition since they'd later earn the #1 selection in the 2016 NBA draft."
+        }
+      },
+      {
+        "qid": "5ae3b1ba5542992f92d82343",
+        "question": "Which university did the third pick by the Philadelphia 76ers in the 2014 NBA draft attend before he was drafted?",
+        "answer": "University of Kansas",
+        "p2_word_len": 296,
+        "hop2_rank": 482,
+        "hop2_cos_sim": 0.3137,
+        "hop1_seed_hit": {
+          "row": 252991,
+          "id": "40083",
+          "title": "Joel Embiid",
+          "raw_doc": "Title: Joel Embiid\nSentences: Joel Hans Embiid ( ; born 16 March 1994) is a Cameroonian professional basketball player for the Philadelphia 76ers of the National Basketball Association (NBA).  After one year of college basketball at the University of Kansas, he was drafted with the third overall pick in the 2014 NBA draft by the 76ers.  He has nicknamed himself \"The Process\" in response to a refrain from 76ers fans during the Sam Hinkie-era to \"trust the process\"."
+        },
+        "hop2_missed_target": {
+          "row": 508106,
+          "id": "40084",
+          "title": "2015\u201316 Philadelphia 76ers season",
+          "raw_doc": "Title: 2015\u201316 Philadelphia 76ers season\nSentences: The 2015\u201316 Philadelphia 76ers season was the 77th season of the franchise in the National Basketball Association (NBA).  It was also the second straight season that Joel Embiid, their third pick in the 2014 NBA draft, would not suit up for the 76ers due to a leg injury.  Philadelphia broke the record for the longest losing streak in American professional sports history with 27 straight losses over this season and last season with a 114\u2013116 loss to the Houston Rockets.  The losing streak would reach to 28 games (with the 18 straight losses tying the record for longest opening season losing streak with the 2009\u201310 New Jersey Nets) before getting their first victory at home against the Los Angeles Lakers, which was also Kobe Bryant's last game against the 76ers in Philadelphia.  Philadelphia would also hire former Phoenix Suns owner, coach, general manager, and four-time NBA Executive of the Year winner Jerry Colangelo on December 7, 2015 as their Chairman of Basketball Operations.  Eleven days later, former Denver Nuggets, Phoenix Suns, New York Knicks, and Los Angeles Lakers head coach Mike D'Antoni would join the team as an associate head coach.  Near the end of the season, general manager Sam Hinkie would announce his resignation from his position, being replaced by Jerry's son Bryan Colangelo before the end of the season.  Jerry would also announce his personal demotion from his original position afterwards.  They finished just one game shy of tying the NBA record for most losses in a season set by themselves during their 1972\u201373 season when they went 9\u201373.  However, it would be the season where Sam Hinkie's goal of \"The Process\" came into full fruition since they'd later earn the #1 selection in the 2016 NBA draft."
+        }
+      },
+      {
+        "qid": "5abd882f55429924427fd045",
+        "question": "When was the multinational group headquartered in the Netherlands adjacent to the Junction 27 Retail Park near Birstall, Batley, West Yorkshite, England, founded?",
+        "answer": "1943",
+        "p2_word_len": 221,
+        "hop2_rank": 64,
+        "hop2_cos_sim": 0.3752,
+        "hop1_seed_hit": {
+          "row": 341852,
+          "id": "93632",
+          "title": "Birstall Shopping Park",
+          "raw_doc": "Title: Birstall Shopping Park\nSentences: Birstall Shopping Park is a shopping park located in Birstall, Batley, West Yorkshire, England.  It contains a wide variety of retailers and includes the region's only IKEA store.  Adjacent is another retail park, Junction 27 Retail Park, specialising in bulky goods and electronics.  The section of the park containing retailers Pets at Home and Homesense is known as Spring Ram Retail Park, and was built slightly later than the rest of the complex, however it is considered as a part of Birstall Shopping Park and is under common ownership."
+        },
+        "hop2_missed_target": {
+          "row": 503476,
+          "id": "195496",
+          "title": "IKEA",
+          "raw_doc": "Title: IKEA\nSentences: IKEA ( or ; ] ) is a multinational group, headquartered in the Netherlands, that designs and sells \",\" kitchen appliances and home accessories.  It has been the world's largest furniture retailer since at least 2008.  It was founded in Sweden in 1943 by then-17-year-old Ingvar Kamprad, who was listed by \"Forbes\" Magazine in 2015 as one of the ten richest people in the world, worth more than 40 billion dollars.  The company's name is an acronym that consists of the initials of Ingvar Kamprad (name of founder), Elmtaryd (the farm where he grew up), and Agunnaryd (his hometown in Sm\u00e5land, southern Sweden).  The company is known for its modernist designs for various types of appliances and furniture, and its interior design work is often associated with an eco-friendly simplicity.  In addition, the firm is known for its attention to cost control, operational details, and continuous product development, corporate attributes that allowed IKEA to lower its prices by an average of two to three percent over the decade to 2010 during a period of global expansion.  The IKEA group has a complex corporate structure, which the European Union has alleged was designed to avoid over 1 billion Euros in tax payments over the 2009-2014 period.  It is controlled by several foundations based in the Netherlands, Luxembourg and Liechtenstein."
+        }
+      },
+      {
+        "qid": "5a8fa89c55429918e830d29f",
+        "question": "Where did the military engagements that Captain Lewis Cunningham Broadus served during take place?",
+        "answer": "Mexico-United States border region",
+        "p2_word_len": 217,
+        "hop2_rank": 367,
+        "hop2_cos_sim": 0.3105,
+        "hop1_seed_hit": {
+          "row": 197140,
+          "id": "505861",
+          "title": "Lewis Broadus",
+          "raw_doc": "Title: Lewis Broadus\nSentences: Captain Lewis Cunningham Broadus (1877\u20131961) was a Buffalo Soldier born in Henrico County, Virginia, who served his country with distinction in the 25th Infantry Regiment and the 92nd Infantry Division of the United States Army.  He served from 1897 to 1923, and was a veteran of the Indian Wars, Spanish\u2013American War, Philippine\u2013American War, Border War, and World War I."
+        },
+        "hop2_missed_target": {
+          "row": 504566,
+          "id": "186132",
+          "title": "Border War (1910\u201319)",
+          "raw_doc": "Title: Border War (1910\u201319)\nSentences: The Border War, or the Border Campaign, refers to the military engagements which took place in the Mexico-United States border region of North America during the Mexican Revolution.  The Bandit War in Texas was part of the Border War.  From the beginning of the Mexican Revolution in 1910, the United States Army was stationed in force along the border and on several occasions fought with Mexican rebels or federals.  The height of the conflict came in 1916 when revolutionary Pancho Villa attacked the American border town of Columbus, New Mexico.  In response, the United States Army, under the direction of General John J. Pershing, launched an expedition into northern Mexico, to find and capture Villa.  Though the operation was successful in finding and engaging the Villista rebels, and in killing Villa's two top lieutenants, the revolutionary himself escaped and the American army returned to the United States in January 1917.  Conflict at the border continued however and the United States launched several more smaller operations into Mexican territory until after the American victory in the Battle of Ambos Nogales, leading to the establishment of a permanent border wall.  Conflict was not only subject to Villistas and Americans; \"Maderistas\", \"Carrancistas\", \"Constitutionalistas\" and Germans also engaged in battle with American forces during this period."
+        }
+      },
+      {
+        "qid": "5abbc96755429931dba1452c",
+        "question": "How many records had the team sold before performing \"aint thinkin' 'bout you\"?",
+        "answer": "three million copies worldwide",
+        "p2_word_len": 215,
+        "hop2_rank": 5882,
+        "hop2_cos_sim": 0.2137,
+        "hop1_seed_hit": {
+          "row": 48070,
+          "id": "278984",
+          "title": "Ain't Thinkin' 'Bout You",
+          "raw_doc": "Title: Ain't Thinkin' 'Bout You\nSentences: \"Ain't Thinkin' 'Bout You\" is a song by rapper Bow Wow.  This song features Chris Brown.  An early version originally appeared on Brown's collaborative mixtape with Tyga, \"Fan of a Fan\"."
+        },
+        "hop2_missed_target": {
+          "row": 501114,
+          "id": "175616",
+          "title": "Chris Brown",
+          "raw_doc": "Title: Chris Brown\nSentences: Christopher Maurice Brown (born May 5, 1989) is an American singer, songwriter, actor, and rapper.  Born in 1989 in Tappahannock, Virginia, he was involved in his church choir and several local talent shows from a young age.  Having signed with Jive Records in 2004, Brown released his self-titled debut studio album the following year.  It peaked at number two on the US \"Billboard\" 200 and was later certified double platinum by the Recording Industry Association of America (RIAA), selling an overall three million copies worldwide.  With his first single \"Run It! \" peaking atop the US \"Billboard\" Hot 100, Brown became the first male artist as a lead since Diddy in 1997 to have his debut single top the chart.  His second album \"Exclusive\" (2007) spawned his second Hot 100 number one \"Kiss Kiss\", in addition to \"With You\" and \"Forever\".  The album was also certified double platinum by the RIAA.  In addition to his solo commercial success, Brown has been featured on several singles such as \"No Air\", a duet with singer Jordin Sparks, \"Shortie like Mine\" with the rapper Bow Wow and \"Shawty Get Loose\" alongside Lil Mama and T-Pain.  The songs have peaked at number three, number nine and number ten on the US \"Billboard\" Hot 100 respectively."
+        }
+      }
+    ]
+  }
+}

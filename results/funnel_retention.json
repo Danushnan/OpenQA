@@ -1,0 +1,23 @@
+{
+  "Row 3: Residual + Null-Hop": {
+    "s1_top50_both": 79.74341661039837,
+    "s1_seed8_anchor": 97.5827143821742,
+    "s2_union_both": 86.2525320729237,
+    "s3_top2_both": 40.12153950033761,
+    "s3_retention_given_in_union": 46.51636135901049
+  },
+  "Row 4: + Hop-1 k-DPP (B=8)": {
+    "s1_top50_both": 79.74341661039837,
+    "s1_seed8_anchor": 97.11006076975018,
+    "s2_union_both": 86.1985145172181,
+    "s3_top2_both": 39.77042538825118,
+    "s3_retention_given_in_union": 46.138179539401534
+  },
+  "Row 5: + Closed-Form 2-DPP": {
+    "s1_top50_both": 79.74341661039837,
+    "s1_seed8_anchor": 97.11006076975018,
+    "s2_union_both": 86.1985145172181,
+    "s3_top2_both": 7.967589466576637,
+    "s3_retention_given_in_union": 9.243302522324925
+  }
+}

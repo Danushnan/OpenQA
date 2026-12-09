@@ -233,3 +233,4 @@ faiss.md
 # FAISS store (download_db.py): live store, staging builds, kept backups, smoke builds
 faiss_db*/artifacts/
 faiss_db/
+artifacts/
