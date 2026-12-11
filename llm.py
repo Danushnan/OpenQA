@@ -7,6 +7,10 @@ from pydantic import BaseModel, Field
 import json
 import time
 import re
+import random
+from tqdm import tqdm
+import numpy as np
+import io
 
 class HotpotAnswer(BaseModel):
     answer: str = Field(description="The exact shot answer ONLY. DO NOT write a full sentence or repeat the question.")
@@ -100,53 +104,166 @@ class LLM:
         }
         return experiment
 
+def _backoff_seconds(exc, attempt, base = 2.0, cap = 60.0):
+    retry_after = None
+    http_res = getattr(exc, "http_res", None) or getattr(exc, "raw_response", None)
+    if http_res is not None and getattr(http_res, "headers", None):
+        ra = http_res.headers.get("retry-after") or http_res.headers.get("Retry-After")
+        if ra:
+            try:
+                retry_after = float(ra)
+            except ValueError:
+                retry_after = None
+
+    if retry_after is not None and retry_after > 0:
+        return min(retry_after + random.uniform(0.1, 0.5), cap)
+
+    delay = min(base * (2 ** attempt), cap)
+    return delay + random.uniform(0.1, 1.0)
+
+
 class BatchedLLM(LLM):
     def __init__(self, model: str = "ministral-3b-latest"):
         super().__init__(model=model)
         self._client = Mistral(api_key=settings.MISTRAL_API_KEY)
 
-    def response_with_metrics(
+    def _build_response_format_payload(self, response_format) -> dict:
+        """Converts a Pydantic model into a compact strict JSON schema response_format."""
+        raw = response_format.model_json_schema()
+        props = {
+            k: {pk: pv for pk, pv in v.items() if pk not in ("title", "description")}
+            for k, v in raw.get("properties", {}).items()
+        }
+        return {
+            "type": "json_schema",
+            "json_schema": {
+                "name": response_format.__name__,
+                "schema": {
+                    "type": "object",
+                    "properties": props,
+                    "required": raw.get("required", []),
+                    "additionalProperties": False,
+                },
+                "strict": True,
+            },
+        }
+
+    def _parse_content(self, raw: str, response_format):
+        """Parses structured JSON with your existing regex/line fallback."""
+        try:
+            return response_format.model_validate_json(raw)
+        except Exception:
+            raw = (raw or "").strip()
+            if response_format is HotpotAnswer:
+                m = re.search(r'"answer"\s*:\s*"([^"]*)', raw)
+                ans = m.group(1) if m else (raw.splitlines()[0].strip(' "{}') if raw else "")
+                return HotpotAnswer(answer=ans)
+
+            lines = [ln.strip(' -•1234567890."[]{},') for ln in raw.splitlines() if ln.strip()]
+            return DecomposedQuestions(questions=lines[:2] or [raw])
+
+    def run_batch_api(
         self,
-        message: str,
+        prompts_by_idx: dict,
         response_format=HotpotAnswer,
-        max_tokens: int = 128,
-        max_retries: int = 5,
+        max_tokens: int = 256,
+        poll_interval: float = 5.0,
+        desc: str = "Mistral Batch",
+        on_error: str = "raise",
+        cleanup_files: bool = True,
     ):
-        for attempt in range(max_retries):
-            try:
-                t0 = time.perf_counter()
-                resp = self._client.chat.parse(
-                    model=self.model,
-                    messages=[{"role": "user", "content": message}],
-                    response_format=response_format,
-                    temperature=0,
-                    max_tokens=max_tokens,
-                )
-                lat_ms = (time.perf_counter() - t0) * 1000.0
-                log_tokens(model=self.model, response=resp)
-                toks = getattr(resp.usage, "total_tokens", 0) or 0
-                return resp.choices[0].message.parsed, lat_ms, toks
-            except json.JSONDecodeError:
-                t0 = time.perf_counter()
-                resp = self._client.chat.complete(
-                    model=self.model,
-                    messages=[{"role": "user", "content": message}],
-                    temperature=0,
-                    max_tokens=max_tokens,
-                )
-                lat_ms = (time.perf_counter() - t0) * 1000.0
-                log_tokens(model=self.model, response=resp)
-                toks = getattr(resp.usage, "total_tokens", 0) or 0
-                raw = (resp.choices[0].message.content or "").strip()
+        if not prompts_by_idx:
+            return {}, 0.0, 0.0
 
-                if response_format is HotpotAnswer:
-                    m = re.search(r'"answer"\s*:\s*"([^"]*)', raw)
-                    ans = m.group(1) if m else raw.splitlines()[0].strip(' "{}')
-                    return HotpotAnswer(answer=ans), lat_ms, toks
+        rf_payload = self._build_response_format_payload(response_format)
 
-                lines = [ln.strip(' -•1234567890."[]{},') for ln in raw.splitlines() if ln.strip()]
-                return DecomposedQuestions(questions=lines[:2] or [raw]), lat_ms, toks
-            except Exception:
-                if attempt == max_retries - 1:
-                    raise
-                time.sleep(1.5 * (2 ** attempt))
+        # Build batch request entries keyed by str(idx)
+        requests_payload = [
+            {
+                "custom_id": str(idx),
+                "body": {
+                    "messages": [{"role": "user", "content": prompt}],
+                    "temperature": 0,
+                    "max_tokens": max_tokens,
+                    "response_format": rf_payload,
+                },
+            }
+            for idx, prompt in prompts_by_idx.items()
+        ]
+
+        t0 = time.perf_counter()
+
+        # 1. Always upload compact JSONL file and create job via input_files
+        jsonl_bytes = "\n".join(
+            json.dumps(r, separators=(",", ":"), ensure_ascii=False)
+            for r in requests_payload
+        ).encode("utf-8")
+
+        uploaded = self._client.files.upload(
+            file={"file_name": "batch_requests.jsonl", "content": io.BytesIO(jsonl_bytes)},
+            purpose="batch",
+        )
+        job = self._client.batch.jobs.create(
+            input_files=[uploaded.id],
+            model=self.model,
+            endpoint="/v1/chat/completions",
+        )
+
+        # 2. Poll until terminal status with tqdm progress bar
+        with tqdm(total=len(requests_payload), desc=desc) as pbar:
+            completed_prev = 0
+            while job.status in ("QUEUED", "RUNNING"):
+                time.sleep(poll_interval)
+                job = self._client.batch.jobs.get(job_id=job.id)
+                done_now = (job.succeeded_requests or 0) + (job.failed_requests or 0)
+                if done_now > completed_prev:
+                    pbar.update(done_now - completed_prev)
+                    completed_prev = done_now
+
+        total_elapsed_ms = (time.perf_counter() - t0) * 1000.0
+
+        if job.status != "SUCCESS":
+            if on_error == "raise":
+                raise RuntimeError(f"Mistral batch job {job.id} ended with status: {job.status}")
+            return {}, 0.0, 0.0
+
+        # 3. Download and parse output file
+        output_stream = self._client.files.download(file_id=job.output_file)
+        output_text = output_stream.read().decode("utf-8")
+
+        # Restore original key types (int vs str)
+        orig_keys = {str(k): k for k in prompts_by_idx.keys()}
+        parsed_map = {}
+        toks = []
+
+        for line in output_text.splitlines():
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            cid = row["custom_id"]
+            orig_idx = orig_keys[cid]
+
+            if row.get("error") or row.get("response", {}).get("status_code") != 200:
+                if on_error == "raise":
+                    raise RuntimeError(f"Batch item {cid} failed: {row.get('error')}")
+                continue
+
+            body = row["response"]["body"]
+            raw_content = body["choices"][0]["message"]["content"]
+            parsed_map[orig_idx] = self._parse_content(raw_content, response_format)
+
+            usage = body.get("usage") or {}
+            toks.append(usage.get("total_tokens", 0))
+
+        # 4. Clean up remote batch files
+        if cleanup_files:
+            for fid in [uploaded.id, *(job.input_files or []), job.output_file, job.error_file]:
+                if fid:
+                    try:
+                        self._client.files.delete(file_id=fid)
+                    except Exception:
+                        pass
+
+        mean_lat = total_elapsed_ms / len(parsed_map) if parsed_map else 0.0
+        mean_tok = float(np.mean(toks)) if toks else 0.0
+        return parsed_map, mean_lat, mean_tok

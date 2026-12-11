@@ -1,14 +1,14 @@
 import argparse
 import json
 from pathlib import Path
-
-from decomp_baseline import ARTIFACTS_DIR, evaluate_qa_set, run_batch, run_decomp_rag
-from llm import BatchedLLM, HotpotAnswer
+import sys
+from decomp_baseline import ARTIFACTS_DIR, eval_qa_set, run_batch, run_decomp_rag
 from metrics import compute_qa_stats
-from settings import settings
-from tracking import log_tokens
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+from llm import BatchedLLM, HotpotAnswer
 RESULTS_DIR = ROOT_DIR / "results"
 
 ABLATION_SYSTEMS = [
@@ -33,7 +33,7 @@ def cb_prompt(question):
 
 def main():
     parser = argparse.ArgumentParser(description="Downstream Frozen Reader QA")
-    parser.add_argument("--model", default="ministral-3b-latest")
+    parser.add_argument("--model", default="mistral-small-latest")
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--skip-llm-baselines", action="store_true")
     parser.add_argument("--full-dev", action="store_true")
@@ -60,18 +60,17 @@ def main():
 
     if not args.skip_llm_baselines:
         cb_prompts = {idx: cb_prompt(dev_q[idx]["question"]) for idx in dev_500_ids}
-        cb_parsed, cb_lat, cb_tok = run_batch(llm, cb_prompts, HotpotAnswer, workers=args.workers, desc="LLM baseline")
+        cb_parsed, cb_lat, cb_tok = run_batch(llm, cb_prompts, HotpotAnswer, desc="LLM baseline")
         cb_answers = {idx: obj.answer.strip() for idx, obj in cb_parsed.items()}
         cb_stats = compute_qa_stats(dev_q, cb_answers, set(dev_500_ids))
         summary["dev_500_metrics"]["LLM baseline"] = {**cb_stats, "avg_tokens": cb_tok, "avg_api_latency_ms": cb_lat}
         summary["dev_500_predictions"]["LLM baseline"] = {str(k): v for k, v in cb_answers.items()}
-        log_tokens("llm_baseline", avg_tokens=cb_tok, model=args.model)
+
         print(f"LLM baseline | EM: {cb_stats['all_EM']:.2f}% | F1: {cb_stats['all_F1']:.2f}%")
 
         decomp_ans, decomp_metrics = run_decomp_rag(llm, dev_q, dev_500_ids, id2doc, args.workers)
         summary["dev_500_metrics"]["LLM Decomp + RAG"] = decomp_metrics
         summary["dev_500_predictions"]["LLM Decomp + RAG"] = {str(k): v for k, v in decomp_ans.items()}
-        log_tokens("llm_decomp_rag", avg_tokens=decomp_metrics["avg_tokens"], model=args.model)
         print(
             f"LLM Decomp + RAG | R@2: {decomp_metrics['all_R@2']:.2f}% | "
             f"EM: {decomp_metrics['all_EM']:.2f}% | F1: {decomp_metrics['all_F1']:.2f}%"
@@ -79,13 +78,13 @@ def main():
 
     for label, tag, pred_key in ABLATION_SYSTEMS:
         pred_map = gold_map if pred_key is None else saved_preds[pred_key]
-        ans_map, qa_metrics = evaluate_qa_set(llm, dev_q, id2doc, pred_map, dev_500_ids, args.workers, label)
+        ans_map, qa_metrics = eval_qa_set(llm, dev_q, id2doc, pred_map, dev_500_ids, args.workers, label)
         summary["dev_500_metrics"][label] = qa_metrics
         summary["dev_500_predictions"][label] = {str(k): v for k, v in ans_map.items()}
         print(f"{label} | EM: {qa_metrics['all_EM']:.2f}% | F1: {qa_metrics['all_F1']:.2f}%")
 
         if args.full_dev:
-            full_ans, full_metrics = evaluate_qa_set(
+            full_ans, full_metrics = eval_qa_set(
                 llm, dev_q, id2doc, pred_map, all_dev_ids, args.workers, f"Full Dev ({tag})"
             )
             summary["full_dev_metrics"][tag] = full_metrics
@@ -97,7 +96,7 @@ def main():
             out_file.write_text(json.dumps(official_out), encoding="utf-8")
             print(f"Full Dev [{tag}] | EM: {full_metrics['all_EM']:.2f}% | F1: {full_metrics['all_F1']:.2f}%")
 
-    out_path = RESULTS_DIR / "eval_qa_results.json"
+    out_path = RESULTS_DIR / "eval_qa_results(mistral-small-latest).json"
     out_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print(f"Saved JSON results to {out_path}")
 

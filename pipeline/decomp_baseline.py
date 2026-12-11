@@ -1,17 +1,20 @@
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
-
+import sys
 import bm25s
 import numpy as np
 from sentence_transformers import SentenceTransformer
 import Stemmer
 import torch
+import time
+import threading
 from tqdm import tqdm
-
-from llm import BatchedLLM, DecomposedQuestions, HotpotAnswer
 from metrics import compute_qa_stats, compute_retrieval_stats
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+from llm import BatchedLLM, DecomposedQuestions, HotpotAnswer
 ARTIFACTS_DIR = ROOT_DIR / "artifacts"
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 RRF_K = 60
@@ -47,29 +50,17 @@ def hybrid_top_k( query_text, encoder, corpus_gpu, bm25, stemmer, top_k = 2):
     return [row_idx for row_idx, _ in ranked]
 
 
-def run_batch(llm, prompts_by_idx, response_format, workers, desc):
-    parsed_map = {}
-    lats = []
-    toks = []
-
-    with ThreadPoolExecutor(max_workers=workers) as pool:
-        futures = {
-            pool.submit(llm.response_with_metrics, prompt, response_format): idx
-            for idx, prompt in prompts_by_idx.items()
-        }
-        for fut in tqdm(as_completed(futures), total=len(futures), desc=desc):
-            idx = futures[fut]
-            parsed, lat, tok = fut.result()
-            parsed_map[idx] = parsed
-            lats.append(lat)
-            toks.append(tok)
-
-    return parsed_map, float(np.mean(lats)), float(np.mean(toks))
-
+def run_batch(llm, prompts_by_idx, response_format, desc="Batch", on_error="raise"):
+    return llm.run_batch_api(
+        prompts_by_idx=prompts_by_idx,
+        response_format=response_format,
+        desc=desc,
+        on_error=on_error,
+    )
 
 def eval_qa_set( llm, dev_q, id2doc, pred_map, target_ids, workers, desc):
     prompts = {idx: rag_qa_prompt(dev_q[idx]["question"], pred_map[idx], id2doc) for idx in target_ids}
-    parsed_map, lat, tok = run_batch(llm, prompts, HotpotAnswer, workers=workers, desc=desc)
+    parsed_map, lat, tok = run_batch(llm, prompts, HotpotAnswer, desc=desc)
     answers = {idx: obj.answer.strip() for idx, obj in parsed_map.items()}
     stats = compute_qa_stats(dev_q, answers, set(target_ids))
     metrics = {**stats, "avg_tokens": tok, "avg_api_latency_ms": lat}
@@ -93,7 +84,7 @@ def run_decomp_rag( llm, dev_q, dev_500_ids, id2doc, workers):
         for idx in dev_500_ids
     }
     decomp_parsed, lat1, tok1 = run_batch(
-        llm, decomp_prompts, DecomposedQuestions, workers=workers, desc="Decompose"
+        llm, decomp_prompts, DecomposedQuestions, desc="Decompose"
     )
 
     preds= {}
