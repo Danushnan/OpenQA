@@ -4,22 +4,22 @@ from llm import LLM
 from rag import StandardRAG, DecomposedRAG  # Import your strategies
 from tracking import save_run
 
-SAMPLE_SIZE = 1000
+SAMPLE_SIZE = 2
 TOP_K = 3
 
 def main():
-
     print("Initialising VectorDB")
     db = VectorDB()
     print("Initialising Mistral")
     mistral = LLM("mistral-small-latest")
     print("Loading Dataset")
     dataset = Dataset()
-    
+
+    #mistral.use_query_rewriter = True
     rag_strategy = DecomposedRAG(dataset=dataset, vectordb=db, llm=mistral, top_k=TOP_K)
     rag_strategy.initialize_pipeline()
     experiment = rag_strategy.run(sample_size=SAMPLE_SIZE)
-    # experiment = mistral.run(sample_size=SAMPLE_SIZE, dataset=dataset, strategy="Few")
+    #experiment = mistral.run(sample_size=SAMPLE_SIZE, dataset=dataset, strategy="Few")
     save_run(experiment)
 
 if __name__ == "__main__":

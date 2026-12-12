@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 from decomposition import decompose_question
+from query_writer import rewrite_query
 
 class BaseRAG(ABC):
     """Base clase that all other RAG classes use"""
@@ -57,7 +58,11 @@ Answer:"""
         sample = self.dataset.df_test.iloc[:sample_size]
         
         for index, (id, question, ground_truth) in enumerate(zip(sample["id"], sample["question"], sample["answer"])):
-            print(f"\n[{index+1}/{len(sample)}] Running [{self.name}] on Question: {question}")
+            if self.llm.use_query_rewriter is True:
+                strategy_name = f"Query Rewriter + {self.name}"
+            else:
+                strategy_name = self.name
+            print(f"\n[{index+1}/{len(sample)}] Running [{strategy_name}] on Question: {question}")
             
             response, answers, prompt, extra_metadata = self.run_query(question, id)
             
@@ -76,7 +81,7 @@ Answer:"""
 
         experiment = {
             "configuration": {
-                "strategy_name": self.name,
+                "strategy_name": strategy_name,
                 "top_k": self.top_k,
                 "retrieval_model": self.vectordb.model_name,
                 "llm_model": self.llm.model
@@ -91,7 +96,13 @@ class StandardRAG(BaseRAG):
     name = "StandardRAG"
 
     def run_query(self, question, id):
-        answers = self.vectordb.query_db(query=question, n_results=self.top_k)
+        search_query = question
+        metadata = {}
+        if self.llm.use_query_rewriter is True:
+            search_query = rewrite_query(self.llm, question)
+            metadata["rewritten_question"] = search_query
+
+        answers = self.vectordb.query_db(query=search_query, n_results=self.top_k)
         context = "\n\n".join(
             f"Document {index + 1}:\n{answer['documents']}"
             for index, answer in enumerate(answers)
@@ -100,7 +111,7 @@ class StandardRAG(BaseRAG):
         prompt = self.create_prompt(question, context)
 
         response = self.llm.response(prompt).answer
-        return response, answers, prompt, {}
+        return response, answers, prompt, metadata
 
 
 class DecomposedRAG(BaseRAG):
@@ -108,8 +119,16 @@ class DecomposedRAG(BaseRAG):
     name = "DecomposedRAG"
 
     def run_query(self, question, id):
-        question_list = decompose_question(llm_client=self.llm, question=question, question_id=id)
-        
+        search_query = question
+        metadata = {}
+        if self.llm.use_query_rewriter is True:
+            search_query = rewrite_query(self.llm, question)
+            metadata["rewritten_question"] = search_query
+
+        question_list = decompose_question(llm_client=self.llm, question=search_query, question_id=id)
+
+        metadata["decomposed_questions"] = question_list
+
         answers = []
         for q in question_list:
             answers.extend(self.vectordb.query_db(query=q, n_results=self.top_k))
@@ -125,4 +144,4 @@ class DecomposedRAG(BaseRAG):
         print(f"Decomposed Questions: {question_list}")
         print(f"Selected Evidence: {context}")
         
-        return response, answers, prompt, {"decomposed_questions": question_list}
+        return response, answers, prompt, metadata

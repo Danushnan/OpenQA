@@ -21,11 +21,11 @@ class DecomposedQuestions(BaseModel):
 class LLM:
     def __init__(self, model="ministral-3b-latest"):
         self.model = model
+        self.use_query_rewriter = False
         
     def response(self, message: str, response_format=HotpotAnswer):
         for i in range(3):
             try:
-                print(f"Attempt {i+1}/3")
                 with Mistral(api_key=settings.MISTRAL_API_KEY) as mistral:
                     response = mistral.chat.parse(
                         model=self.model,
