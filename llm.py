@@ -22,10 +22,13 @@ class LLM:
     def __init__(self, model="ministral-3b-latest"):
         self.model = model
         self.use_query_rewriter = False
+        self.llm_calls = 0
+        self.total_tokens = 0
         
     def response(self, message: str, response_format=HotpotAnswer):
         for i in range(3):
             try:
+                self.llm_calls += 1
                 with Mistral(api_key=settings.MISTRAL_API_KEY) as mistral:
                     response = mistral.chat.parse(
                         model=self.model,
@@ -38,6 +41,7 @@ class LLM:
                         response_format=response_format,
                         temperature=0
                     )
+                self.total_tokens += response.usage.total_tokens
                 log_tokens(model=self.model, response=response)
                 return response.choices[0].message.parsed
             except Exception as e:
