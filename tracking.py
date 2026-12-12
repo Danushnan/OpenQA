@@ -77,7 +77,35 @@ def estimate_price(path=FILE_PATH) -> float:
 
     return total_cost
 
-def save_run(data):
+def save_run(data, llm_calls, total_tokens):
+    runs = data["runs"]
+    retrieval_searches = 0
+    documents = 0
+
+    for run in runs:
+        if "decomposed_questions" in run:
+            retrieval_searches += len(run["decomposed_questions"])
+        elif "retrieved_documents" in run:
+            retrieval_searches += 1
+
+        documents += len(run.get("retrieved_documents", []))
+
+    average_tokens = total_tokens / len(runs)
+
+    report = {
+        "configuration": data["configuration"],
+        "statistics": {
+            "llm_calls": llm_calls,
+            "retrieval_searches": retrieval_searches,
+            "documents_passed_to_reader": documents,
+            "total_token": total_tokens,
+            "average_tokens_per_question": average_tokens,
+        },
+    }
+    for key, value in data.items():
+        if key not in report:
+            report[key] = value
+        
     os.makedirs("Experiments", exist_ok=True)
     runs = os.listdir("Experiments")
 
@@ -88,7 +116,7 @@ def save_run(data):
         path = "Experiments/Experiments_1.json"
 
     with open(path, "w") as f:
-        json.dump(data, f, indent=3)
+        json.dump(report, f, indent=3)
 
 if __name__ == "__main__":
     print(estimate_price())

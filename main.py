@@ -15,26 +15,13 @@ def main():
     print("Loading Dataset")
     dataset = Dataset()
 
-    #mistral.use_query_rewriter = True
-    rag_strategy = DecomposedRAG(dataset=dataset, vectordb=db, llm=mistral, top_k=TOP_K)
+    mistral.use_query_rewriter = True
+    rag_strategy = StandardRAG(dataset=dataset, vectordb=db, llm=mistral, top_k=TOP_K)
     rag_strategy.initialize_pipeline()
     experiment = rag_strategy.run(sample_size=SAMPLE_SIZE)
-    #experiment = mistral.run(sample_size=SAMPLE_SIZE, dataset=dataset, strategy="Few")
+    # experiment = mistral.run(sample_size=SAMPLE_SIZE, dataset=dataset, strategy="Few")
     
-    runs = experiment["runs"]
-    retrieval_searches = 0
-    for run in runs:
-        if "decomposed_questions" in run:
-            retrieval_searches += len(run["decomposed_questions"])
-        elif "retrieved_documents" in run:
-            retrieval_searches += 1
-
-    experiment["statistics"] = {
-        "llm_calls": mistral.llm_calls,
-        "retrieval_searches": retrieval_searches,
-        "average_tokens_per_question": mistral.total_tokens / len(runs)
-    }
-    save_run(experiment)
+    save_run(experiment, llm_calls=mistral.llm_calls, total_tokens=mistral.total_tokens)
 
 if __name__ == "__main__":
     print("Starting Program")
