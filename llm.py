@@ -86,8 +86,11 @@ class LLM:
             else:
                 raise ValueError(f"Unknown Strategy: {strategy}")
             
-            response = self.response(prompt, HotpotAnswer).answer
-
+            parsed = self.response(prompt, HotpotAnswer)
+            if parsed is not None:
+                response = parsed.answer
+            else:
+                response = ""
             print(f"Answer: {response}\n")
 
             run = {

@@ -110,7 +110,11 @@ class StandardRAG(BaseRAG):
         
         prompt = self.create_prompt(question, context)
 
-        response = self.llm.response(prompt).answer
+        parsed = self.llm.response(prompt)
+        if parsed is not None:
+            response = parsed.answer
+        else:
+            response = ""
         return response, answers, prompt, metadata
 
 
