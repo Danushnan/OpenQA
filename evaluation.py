@@ -244,6 +244,7 @@ def main():
 
     experiment = {
         "configuration": experiment["configuration"],
+        "statistics": experiment["statistics"],
         "evaluation": evaluation,
         "runs": experiment["runs"]
     }

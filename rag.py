@@ -55,7 +55,7 @@ Answer:"""
 
     def run(self, sample_size=1):
         runs = []
-        sample = self.dataset.df_test.iloc[:sample_size]
+        sample = self.dataset.df_test.sample(n=sample_size, random_state=83)
         
         for index, (id, question, ground_truth) in enumerate(zip(sample["id"], sample["question"], sample["answer"])):
             if self.llm.use_query_rewriter is True:

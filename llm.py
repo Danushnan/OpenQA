@@ -50,7 +50,7 @@ class LLM:
     def run(self, dataset, sample_size=1, strategy="Zero"):
         runs = []
         dataset.load_hotpot()
-        sample = dataset.df_test.iloc[:sample_size]
+        sample = dataset.df_test.sample(n=sample_size, random_state=83)
            
         for index, (id, question, ground_truth) in enumerate(zip(sample["id"], sample["question"], sample["answer"])):
             print(f"\n[{index+1}/{len(sample)}] Running [{strategy} Shot Prompting] on Question: {question}")
