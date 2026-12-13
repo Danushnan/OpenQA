@@ -144,7 +144,12 @@ class DecomposedRAG(BaseRAG):
         
         prompt = self.create_prompt(question, context)
         
-        response = self.llm.response(prompt).answer
+        parsed = self.llm.response(prompt)
+        if parsed is not None:
+            response = parsed.answer
+        else:
+            response = ""
+        return response, answers, prompt, metadata
         print(f"Decomposed Questions: {question_list}")
         print(f"Selected Evidence: {context}")
         
