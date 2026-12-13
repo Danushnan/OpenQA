@@ -34,7 +34,6 @@ def get_title(doc):
     return "Unknown"
 
 def find_twin_dist(dev_q, id2doc, corpus_embs, row4_preds, row5_preds, top_k=5):
-    """Find cases where additive beam collapsed onto duplicate/near-duplicate docs."""
     matches = []
     for q in dev_q:
         q_key = str(q["idx"])
@@ -73,7 +72,6 @@ def find_twin_dist(dev_q, id2doc, corpus_embs, row4_preds, row5_preds, top_k=5):
 
 
 def find_zero(dev_q, id2doc, rrf_rows, row1_preds, row5_preds, top_k=5):
-    """Find bridge questions where the 2nd hop had zero lexical overlap with the query."""
     matches = []
     for q in dev_q:
         if q["type"] != "bridge":
@@ -113,7 +111,6 @@ def find_zero(dev_q, id2doc, rrf_rows, row1_preds, row5_preds, top_k=5):
 
 @torch.inference_mode()
 def find_comp_fail(dev_q, id2doc, corpus_embs, dev_q_embs, rrf_rows, rrf_scores, row5_preds, top_k=5):
-    """Error analysis: long bridge passages missed despite retrieving the 1st hop."""
     model = ResidualHop2Predictor(dim=1024, use_residual=True).to(DEVICE).eval()
     state = torch.load(ART_DIR / "residual_hop2_mlp.pt", map_location=DEVICE, weights_only=True)
     model.load_state_dict(state)

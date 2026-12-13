@@ -19,7 +19,7 @@ ARTIFACTS_DIR = ROOT_DIR / "artifacts"
 RESULTS_DIR = ROOT_DIR / "results"
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
-ABLATION_SPECS = [
+ablation = [
     ("1. Hybrid Baseline (Top-2 RRF)", None, None),
     ("2. + Concat Hop-2 MLP [zq, zp1]", "cat", dict(use_kdpp_hop1=False, use_null_hop=False, use_2dpp_pruning=False)),
     ("3. + Residual Diff & Null-Hop", "res", dict(use_kdpp_hop1=False, use_null_hop=True, use_2dpp_pruning=False)),
@@ -110,7 +110,7 @@ def main():
     summary["core_baselines"]["Hybrid RRF"] = {"full": hybrid_full, "dev_500": hybrid_500}
     print(f"Hybrid RRF | R@2: {hybrid_full['all_R@2']:.2f}% | PairEM: {hybrid_full['all_PairEM']:.2f}%")
 
-    for row_name, model_key, kwargs in ABLATION_SPECS:
+    for row_name, model_key, kwargs in ablation:
         if model_key is None:
             stats = {**hybrid_full, "Stage2_3_ms": 0.0}
         else:
