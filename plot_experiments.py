@@ -45,13 +45,13 @@ def main():
 
         groups[key]["labels"].append(strategy)
         groups[key]["em"].append(experiment["evaluation"]["em"] * 100)
-        groups[key]["f1"].append(experiment["evaluation"]["token_f1"] * 100)
+        groups[key]["f1"].append(experiment["evaluation"]["f1"] * 100)
 
     if not groups:
         print("No scored experiments found.")
         return
 
-    os.makedirs("results/plots", exist_ok=True)
+    os.makedirs("plots", exist_ok=True)
 
     graph_number = 1
 
@@ -59,7 +59,7 @@ def main():
         model = key[0]
         questions = key[1]
 
-        table = pd.DataFrame({"Exact Match": results["em"], "Token F1": results["f1"]}, index=results["labels"])
+        table = pd.DataFrame({"Exact Match": results["em"], "F1": results["f1"]}, index=results["labels"])
 
         table.plot(kind="barh", width=0.8, figsize=(10, 6))
 
@@ -72,7 +72,7 @@ def main():
         plt.xlabel("Score (%)")
         plt.title(f"{model} ({len(questions)} questions)")
         plt.tight_layout()
-        plt.savefig(f"results/plots/graph_{graph_number}.png")
+        plt.savefig(f"plots/graph_{graph_number}.png")
         plt.close()
 
         graph_number += 1
