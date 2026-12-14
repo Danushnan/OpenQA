@@ -61,16 +61,17 @@ def main():
 
         table = pd.DataFrame({"Exact Match": results["em"], "F1": results["f1"]}, index=results["labels"])
 
-        table.plot(kind="barh", width=0.8, figsize=(10, 6))
+        table.plot(kind="barh", width=0.8, figsize=(10, 6), fontsize=16)
 
         axes = plt.gca()
 
         for bars in axes.containers:
-            axes.bar_label(bars, fmt="%.1f")
+            axes.bar_label(bars, fmt="%.1f", fontsize=14, fontweight="bold", padding=2)
 
         plt.xlim(0, 100)
-        plt.xlabel("Score (%)")
-        plt.title(f"{model} ({len(questions)} questions)")
+        plt.xlabel("Score (%)", fontsize=16, fontweight="bold")
+        plt.title(f"{model} ({len(questions)} questions)", fontsize=18, fontweight="bold")
+        axes.legend(fontsize=13)
         plt.tight_layout()
         plt.savefig(f"plots/graph_{graph_number}.png")
         plt.close()
