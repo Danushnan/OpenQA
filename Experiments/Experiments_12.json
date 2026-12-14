@@ -13,19 +13,19 @@
       "average_tokens_per_question": 661.716
    },
    "evaluation": {
-      "rouge_1": 0.44867147180305106,
-      "rouge_2": 0.25697398434898444,
-      "rouge_l": 0.44668944126049404,
+      "rouge_1": 0.4477294655636763,
+      "rouge_2": 0.2578723431796961,
+      "rouge_l": 0.44690620665883846,
       "bleu": 0.13335646117264227,
       "meteor": 0.3434219813591824,
-      "f1": 0.4578256794403853,
+      "f1": 0.4483381494322671,
       "em": 0.34,
-      "rouge_time_seconds": 0.3017402999976184,
-      "meteor_time_seconds": 3.5282219000000623,
-      "bleu_time_seconds": 0.020886599995719735,
-      "f1_time_seconds": 0.007388199999695644,
-      "em_time_seconds": 0.005193000004510395,
-      "total_evaluation_time_seconds": 3.8649408999990555
+      "rouge_time_seconds": 0.6257949999999255,
+      "meteor_time_seconds": 8.485907700000098,
+      "bleu_time_seconds": 0.06581290000031004,
+      "f1_time_seconds": 0.020644199998059776,
+      "em_time_seconds": 0.01356839999789372,
+      "total_evaluation_time_seconds": 9.213994300000195
    },
    "runs": [
       {

@@ -144,7 +144,7 @@ def evaluate_model_answers(results, measure_bleurt=False, measure_bert=False):
     start = time.perf_counter()
 
     f1 = [
-        f1_score(prediction, reference)
+        f1_score(prediction, reference)[0]
         for prediction, reference in zip(predictions, references)
     ]
 
