@@ -30,7 +30,6 @@ def rag_qa_prompt(question, doc_rows, id2doc):
         f"Context:\n{ctx}\n\nQuestion: {question}"
     )
 
-
 def batch_hybrid_top_k(queries, encoder, corpus_gpu, bm25, stemmer, top_k = 2, batch_size = 256):
     if not queries:
         return []
@@ -67,7 +66,6 @@ def batch_hybrid_top_k(queries, encoder, corpus_gpu, bm25, stemmer, top_k = 2, b
         results.append([row_idx for row_idx, _ in ranked])
     return results
 
-
 def run_batch(llm, prompts_by_idx, response_format, desc="Batch", on_error="raise"):
     return llm.run_batch_api(
         prompts_by_idx=prompts_by_idx,
@@ -76,7 +74,6 @@ def run_batch(llm, prompts_by_idx, response_format, desc="Batch", on_error="rais
         on_error=on_error,
     )
 
-
 def eval_qa_set(llm, dev_q, id2doc, pred_map, target_ids, workers, desc):
     prompts = {idx: rag_qa_prompt(dev_q[idx]["question"], pred_map[idx], id2doc) for idx in target_ids}
     parsed_map, lat, tok = run_batch(llm, prompts, HotpotAnswer, desc=desc)
@@ -84,7 +81,6 @@ def eval_qa_set(llm, dev_q, id2doc, pred_map, target_ids, workers, desc):
     stats = compute_qa_stats(dev_q, answers, set(target_ids))
     metrics = {**stats, "avg_tokens": tok, "avg_api_latency_ms": lat}
     return answers, metrics
-
 
 def run_decomp_rag(llm, dev_q, dev_500_ids, id2doc, workers, use_cache: bool = True):
     cache_path = ARTIFACTS_DIR / f"decomp_preds_{llm.model}_{len(dev_500_ids)}.json"

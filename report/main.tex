@@ -125,4 +125,48 @@ Stages~1 and~5 use standard components: hybrid RRF ($k = 60$) combines lexical a
 Our design targets Stages~2--4. Greedy $k$-DPP stops near-duplicates from filling the $B = 8$ starter slots. In Stage~3, the skip connection $W_{\mathrm{res}}\Delta$ predicts a shift from $\mathbf{q} - \mathbf{v}_1$ without overwriting $\mathbf{q}$, while the zero-vector input handles queries whose supporting paragraphs already match $\mathbf{q}$. In Stage~4, the factor $1 - \cos^2(\mathbf{v}_i, \mathbf{v}_j)$ penalises redundant pairs in one matrix pass over the combined pool.
 
 Two limitations remain: Stage~3 fails if no gold paragraph enters the $B = 8$ starters, and encoding a full paragraph into one vector $\mathbf{v}_1$ can blur distinct entities when $p_1$ covers multiple topics.
+
+\section{Experiments}
+
+\subsection{Evaluation Protocol and Baselines}
+\paragraph{Dataset and Separation.}
+We evaluate on the HotpotQA full-wiki development set ($N = 7{,}405$ two-paragraph multi-hop questions: $5{,}918$ bridge and $1{,}487$ comparison). All Wikipedia paragraphs are encoded with \texttt{BAAI/bge-large-en-v1.5} ($1024$-d unit vectors) and indexed with BM25. The hop-$2$ predictor $f_\theta$ is trained strictly on the HotpotQA training split with development paragraphs excluded during hard-negative mining. The scalar weight $\alpha = 1.25$ is tuned on a held-out $500$-query validation subset prior to full development evaluation.
+
+\paragraph{Metrics and Inference Budgets.}
+Retrieval performance is measured by Recall@2 (\textsc{R@2}) and exact gold-pair recovery (\textsc{PairEM}, the percentage of queries where both ground-truth paragraphs appear in the final top-$2$). Downstream QA accuracy is measured using official HotpotQA Exact Match (\textsc{EM}) and token \textsc{F1} across all, bridge, and comparison splits. To keep comparisons fair, every retrieval system passes $k = 2$ paragraphs ($285.0$ average prompt tokens and $83.5$\,ms reader API latency) to the same frozen \texttt{ministral-3b-latest} reader. We compare against:
+\begin{itemize}
+    \item \textbf{Closed-Book LLM:} Prompts the frozen reader with the question alone ($0$ retrieved paragraphs).
+    \item \textbf{Single-Stage Retrievers:} Top-$2$ dense search (\texttt{BGE-large}, $0.12$\,ms retrieval latency) and top-$2$ hybrid RRF (Row~1).
+    \item \textbf{LLM Decomp + RAG:} Prompts an LLM to decompose $q$ into sub-queries before retrieval, increasing average prompt tokens to $366.8$ ($+28.7\%$) and API latency to $110.4$\,ms ($+32.3\%$).
+    \item \textbf{Oracle Context:} Passes the two ground-truth paragraphs directly to the frozen reader as an upper bound ($58.34\%$ EM, $73.35\%$ F1).
+\end{itemize}
+
+\subsection{Main Results and Controlled Ablations}
+Table~\ref{tab:hotpotqa_results} reports retrieval and downstream QA results across baselines and controlled ablations (Rows~1--5).
+
+\begin{itemize}
+    \item \textbf{Residual Conditioning and Null-Hop Branch (Row~3 vs.\ Rows~1--2):} Adding a basic concatenation hop-$2$ predictor $[\mathbf{q} \,\|\, \mathbf{v}_1]$ (Row~2) improves \textsc{PairEM} from $30.03\%$ to $35.12\%$ ($34.31\%$ EM). Replacing concatenation with our difference-conditioned residual network and null-hop branch (Row~3) produces the largest gain, reaching $40.12\%$ \textsc{PairEM} ($+10.09$ over Row~1) and $36.29\%$ EM ($46.48\%$ F1) at just $7.50$\,ms of Stages~2--3 retrieval overhead. Gains appear on both bridge ($29.45\%$ vs.\ $24.33\%$ \textsc{PairEM}) and comparison ($82.58\%$ vs.\ $52.72\%$ \textsc{PairEM}) splits, beating LLM Decomp + RAG by $+31.03$ \textsc{PairEM} and $+8.66$ EM while using $22.3\%$ fewer tokens.
+    \item \textbf{Hop-1 $k$-DPP Starter Selection (Row~4 vs.\ Row~3):} Adding greedy $k$-DPP starter selection ($B = 8$) maintains retrieval accuracy ($39.77\%$ \textsc{PairEM}) and yields our highest downstream QA scores ($36.31\%$ EM, $46.69\%$ F1, with $+0.33$ bridge F1 over Row~3) at $15.17$\,ms retrieval latency.
+    \item \textbf{Effect of Multiplicative 2-DPP Pruning (Row~5 vs.\ Row~4):} Applying the $(1 - \cos^2(\mathbf{v}_i, \mathbf{v}_j))$ diversity factor in Stage~4 drops \textsc{PairEM} from $39.77\%$ to $7.97\%$ and downstream EM from $36.31\%$ to $23.92\%$, indicating that multiplicative cosine-squared penalisation suppresses valid multi-hop pairs.
+\end{itemize}
+
+\subsection{Stage-by-Stage Funnel and Error Analysis}
+Table~\ref{tab:funnel_retention} breaks down gold-pair retention across stages alongside mutually exclusive failure buckets.
+
+\paragraph{Pool Expansion Rescues Bridge Queries.}
+In Stage~1, both gold paragraphs appear in the top-$100$ hybrid RRF pool for $79.74\%$ of queries ($74.72\%$ bridge, $99.73\%$ comparison). Stage~2 retains at least one gold anchor in the $B = 8$ starters on $97.58\%$ of queries (Row~3) and $97.11\%$ with $k$-DPP (Row~4), leaving only $2.42\%\text{--}2.89\%$ unrecoverable due to missing starters. Stage~3's residual expansion raises both-gold pool coverage from $79.74\%$ to $86.25\%$ overall—and from $74.72\%$ to $82.82\%$ on bridge questions, rescuing $479$ bridge pairs absent from initial hybrid search.
+
+\paragraph{Why Multiplicative 2-DPP Hurts Connected Bridge Pairs.}
+In Row~5, $86.20\%$ of queries still have both gold paragraphs inside the expanded pool, yet conditional top-$2$ retention (\textsc{S4 Ret.}) drops from $46.14\%$ (Row~4) to $9.24\%$ (Row~5), losing $78.23\%$ of all queries at final pair selection. Because connected multi-hop paragraphs share entities and domain vocabulary in \texttt{BGE-large} space, their cosine similarity is high; multiplying $r_1(i) + \alpha r_2(j \mid i)$ by $1 - \cos^2(\mathbf{v}_i, \mathbf{v}_j)$ discounts connected gold pairs heavily, allowing low-similarity distractors to outscore the true second hop. Even without 2-DPP pruning (Row~3), $46.13\%$ of queries drop at Stage~4 ranking ($53.36\%$ on bridge), showing that scoring candidate pairs without cross-passage interaction is the main remaining bottleneck.
+
+\paragraph{Representative Case Studies.}
+Inspection of `funnel_case_studies.json` illustrates both effects:
+\begin{itemize}
+    \item \textbf{Bridge Pool Rescue (\texttt{qid: 5ae0b68e55429906c02daafb}):} For \emph{``Who wrote the jukebox musical depicting the recording session between the `King of Rock and Roll' and 3 other famous musicians?''}, Stage~1 retrieves \emph{Elvis Presley} as a starter but misses \emph{Million Dollar Quartet (musical)}. Stage~3 retrieves the musical article, and the reader extracts \emph{``Floyd Mutrux and Colin Escott''}.
+    \item \textbf{Comparison Duplicate Suppression (\texttt{qid: 5a7652435542992d0ec060a5}):} When comparing \emph{Alessandro Scarlatti} and \emph{Pyotr Ilyich Tchaikovsky}, Row~4 selects two near-duplicate passages of \emph{Pyotr Ilyich Tchaikovsky}, whereas Row~5's $1 - \cos^2$ penalty rejects the duplicate and selects both composers.
+    \item \textbf{Bridge Topical Over-Penalisation (\texttt{qid: 5abd94525542992ac4f382d2}):} For \emph{``2014 S/S is the debut album of a South Korean boy group that was formed by who?''}, both \emph{2014 S/S} and \emph{Winner (band)} enter the Stage~3 pool and Row~4 ranks them top-$2$ (\emph{``YG Entertainment''}). Row~5 penalises their topical similarity and replaces \emph{Winner (band)} with an unrelated band (\emph{Hotshot (band)}).
+\end{itemize}
+
+\section{Conclusion}
+We presented a five-stage multi-hop retrieval pipeline combining hybrid RRF search and $k$-DPP starter selection with a difference-conditioned residual network and null-hop branch to predict second-hop vectors without extra LLM calls. On HotpotQA, residual hop-$2$ expansion raises both-gold pool recall to $86.25\%$ and achieves $40.12\%$ PairEM and $36.31\%$ downstream EM ($46.69\%$ F1) at $7.50\text{--}15.17$\,ms of retrieval overhead, outperforming hybrid RRF ($33.56\%$ EM) and LLM query decomposition ($27.63\%$ EM) while using $22.3\%$ fewer reader tokens. Controlled ablations show that while $1 - \cos^2$ pruning suppresses duplicate entities on comparison questions, multiplicative cosine-squared penalisation discounts topically related bridge pairs. Future work should replace hard multiplicative pruning with a lightweight pairwise cross-encoder or a thresholded additive diversity penalty.
 \end{document}

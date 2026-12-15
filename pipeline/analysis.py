@@ -19,11 +19,9 @@ STOPWORDS = {
     "did", "do", "does", "from", "into", "about", "both", "same", "between",
 }
 
-
 def content_tokens(text):
     tokens = re.findall(r"[a-z0-9]+", text.lower())
     return {t for t in tokens if len(t) > 2 and t not in STOPWORDS}
-
 
 def get_title(doc):
     if doc.get("title"):
@@ -45,31 +43,26 @@ def find_twin_dist(dev_q, id2doc, corpus_embs, row4_preds, row5_preds, top_k=5):
         if not gold.issubset(p5) or gold.issubset(p4):
             continue
 
-        t0, t1 = get_title(id2doc[p4[0]]).lower(), get_title(id2doc[p4[1]]).lower()
+        t0, t1 = id2doc[p4[0]]["title"].lower(), id2doc[p4[1]]["title"].lower()
         cos_4 = float(torch.dot(corpus_embs[p4[0]].float(), corpus_embs[p4[1]].float()))
         cos_5 = float(torch.dot(corpus_embs[p5[0]].float(), corpus_embs[p5[1]].float()))
 
         same_title = (t0 == t1) and (t0 != "unknown")
         if same_title or cos_4 >= 0.82:
-            matches.append((same_title, cos_4 - cos_5, q, p4, p5, cos_4, cos_5))
+            matches.append({
+                "qid": q["qid"],
+                "type": q["type"],
+                "question": q["question"],
+                "answer": q["answer"],
+                "same_title_collapse": same_title,
+                "row4_cos": round(cos_4, 4),
+                "row4_docs": [id2doc[p4[0]], id2doc[p4[1]]],
+                "row5_cos": round(cos_5, 4),
+                "row5_docs": [id2doc[p5[0]], id2doc[p5[1]]],
+            })
 
-    matches.sort(key=lambda x: (x[0], x[1]), reverse=True)
-    examples = [
-        {
-            "qid": q["qid"],
-            "type": q["type"],
-            "question": q["question"],
-            "answer": q["answer"],
-            "same_title_collapse": same_t,
-            "row4_cos": round(c4, 4),
-            "row4_docs": [id2doc[p4[0]], id2doc[p4[1]]],
-            "row5_cos": round(c5, 4),
-            "row5_docs": [id2doc[p5[0]], id2doc[p5[1]]],
-        }
-        for same_t, _, q, p4, p5, c4, c5 in matches[:top_k]
-    ]
-    return {"total_found": len(matches), "top_examples": examples}
-
+    matches.sort(key=lambda d: (d["same_title_collapse"], d["row4_cos"] - d["row5_cos"]), reverse=True)
+    return {"total_found": len(matches), "top_examples": matches[:top_k]}
 
 def find_zero(dev_q, id2doc, rrf_rows, row1_preds, row5_preds, top_k=5):
     matches = []
@@ -107,6 +100,8 @@ def find_zero(dev_q, id2doc, rrf_rows, row1_preds, row5_preds, top_k=5):
         for q, p1_gold, p2_gold in matches[:top_k]
     ]
     return {"total_found": len(matches), "top_examples": examples}
+
+
 
 
 @torch.inference_mode()
@@ -167,7 +162,6 @@ def find_comp_fail(dev_q, id2doc, corpus_embs, dev_q_embs, rrf_rows, rrf_scores,
     ]
     return {"total_found": len(matches), "top_examples": examples}
 
-
 def print_report(summary):
     c1 = summary["case_1_twin_distractor"]
     print(f"\n[Case 1: Twin-Distractor Rescue] {c1['total_found']} found")
@@ -185,7 +179,6 @@ def print_report(summary):
     for ex in c3["top_examples"]:
         print(f"  {ex['qid']} | len={ex['p2_word_len']}w | rank=#{ex['hop2_rank']} (cos={ex['hop2_cos_sim']:.3f})")
         print(f"    Q: {ex['question']}")
-
 
 def main():
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -214,7 +207,6 @@ def main():
     out_json.write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print_report(summary)
     print(f"\nWrote {out_json}")
-
 
 if __name__ == "__main__":
     main()

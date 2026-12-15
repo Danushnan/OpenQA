@@ -10,7 +10,9 @@ ART_DIR = Path("artifacts")
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
 
-def greedy_kdpp(cand_embs: torch.Tensor, rel_scores: torch.Tensor, k: int = 8):
+
+
+def greedy_kdpp(cand_embs, rel_scores, k = 8):
     n_cands, dim = cand_embs.shape
     k = min(k, n_cands)
     weights = torch.clamp(rel_scores, min=1e-6)
@@ -36,6 +38,9 @@ def greedy_kdpp(cand_embs: torch.Tensor, rel_scores: torch.Tensor, k: int = 8):
             m_gains[selected] = -1.0
 
     return selected
+
+
+
 
 
 class MultiHop2DPPRetriever:
@@ -120,7 +125,6 @@ class MultiHop2DPPRetriever:
         i_best, j_best = divmod(int(torch.argmax(pair_scores)), num_pool)
         return [int(pool_rows[i_best]), int(pool_rows[j_best])], float(pair_scores[i_best, j_best])
 
-
 def tune_alpha():
     train_q = json.loads((ART_DIR / "train_queries.json").read_text(encoding="utf-8"))
     val_ids = json.loads((ART_DIR / "train_val_500_ids.json").read_text(encoding="utf-8"))
@@ -153,7 +157,6 @@ def tune_alpha():
     out_path = ART_DIR / "tuned_config.json"
     out_path.write_text(json.dumps({"alpha": best_alpha, "train_val_pair_em": best_em}, indent=2), encoding="utf-8")
     print(f"Saved alpha={best_alpha} to {out_path}")
-
 
 if __name__ == "__main__":
     tune_alpha()

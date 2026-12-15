@@ -1,23 +1,107 @@
 {
   "Row 3: Residual + Null-Hop": {
-    "s1_top50_both": 79.74341661039837,
-    "s1_seed8_anchor": 97.5827143821742,
-    "s2_union_both": 86.2525320729237,
-    "s3_top2_both": 40.12153950033761,
-    "s3_retention_given_in_union": 46.51636135901049
+    "all": {
+      "s1_top50_both": 79.74341661039837,
+      "s1_seed8_anchor": 97.5827143821742,
+      "s2_union_both": 86.2525320729237,
+      "s3_top2_both": 40.12153950033761,
+      "fail_s1_no_seed": 2.4172856178257933,
+      "fail_s2_hop2_miss": 12.410533423362592,
+      "fail_s3_rank_miss": 46.13099257258609,
+      "s3_retention_given_in_union": 46.51636135901049,
+      "n": 7405
+    },
+    "bridge": {
+      "s1_top50_both": 74.72118959107806,
+      "s1_seed8_anchor": 97.07671510645488,
+      "s2_union_both": 82.81514025008448,
+      "s3_top2_both": 29.452517742480566,
+      "fail_s1_no_seed": 2.923284893545117,
+      "fail_s2_hop2_miss": 15.511997296383914,
+      "fail_s3_rank_miss": 53.362622507603916,
+      "s3_retention_given_in_union": 35.56417057743318,
+      "n": 5918
+    },
+    "comparison": {
+      "s1_top50_both": 99.73100201748487,
+      "s1_seed8_anchor": 99.5965030262273,
+      "s2_union_both": 99.93275050437121,
+      "s3_top2_both": 82.58238063214526,
+      "fail_s1_no_seed": 0.4034969737726967,
+      "fail_s2_hop2_miss": 0.06724949562878278,
+      "fail_s3_rank_miss": 17.350369872225958,
+      "s3_retention_given_in_union": 82.63795423956931,
+      "n": 1487
+    }
   },
   "Row 4: + Hop-1 k-DPP (B=8)": {
-    "s1_top50_both": 79.74341661039837,
-    "s1_seed8_anchor": 97.11006076975018,
-    "s2_union_both": 86.1985145172181,
-    "s3_top2_both": 39.77042538825118,
-    "s3_retention_given_in_union": 46.138179539401534
+    "all": {
+      "s1_top50_both": 79.74341661039837,
+      "s1_seed8_anchor": 97.11006076975018,
+      "s2_union_both": 86.1985145172181,
+      "s3_top2_both": 39.77042538825118,
+      "fail_s1_no_seed": 2.8899392302498312,
+      "fail_s2_hop2_miss": 12.410533423362592,
+      "fail_s3_rank_miss": 46.42808912896692,
+      "s3_retention_given_in_union": 46.138179539401534,
+      "n": 7405
+    },
+    "bridge": {
+      "s1_top50_both": 74.72118959107806,
+      "s1_seed8_anchor": 96.62047989185535,
+      "s2_union_both": 82.7475498479216,
+      "s3_top2_both": 29.36802973977695,
+      "fail_s1_no_seed": 3.3795201081446438,
+      "fail_s2_hop2_miss": 15.528894896924635,
+      "fail_s3_rank_miss": 53.37952010814464,
+      "s3_retention_given_in_union": 35.49111701041454,
+      "n": 5918
+    },
+    "comparison": {
+      "s1_top50_both": 99.73100201748487,
+      "s1_seed8_anchor": 99.05850706119705,
+      "s2_union_both": 99.93275050437121,
+      "s3_top2_both": 81.17014122394082,
+      "fail_s1_no_seed": 0.941492938802959,
+      "fail_s2_hop2_miss": 0.0,
+      "fail_s3_rank_miss": 18.762609280430397,
+      "s3_retention_given_in_union": 81.22476446837148,
+      "n": 1487
+    }
   },
   "Row 5: + Closed-Form 2-DPP": {
-    "s1_top50_both": 79.74341661039837,
-    "s1_seed8_anchor": 97.11006076975018,
-    "s2_union_both": 86.1985145172181,
-    "s3_top2_both": 7.967589466576637,
-    "s3_retention_given_in_union": 9.243302522324925
+    "all": {
+      "s1_top50_both": 79.74341661039837,
+      "s1_seed8_anchor": 97.11006076975018,
+      "s2_union_both": 86.1985145172181,
+      "s3_top2_both": 7.967589466576637,
+      "fail_s1_no_seed": 2.8899392302498312,
+      "fail_s2_hop2_miss": 12.410533423362592,
+      "fail_s3_rank_miss": 78.23092505064146,
+      "s3_retention_given_in_union": 9.243302522324925,
+      "n": 7405
+    },
+    "bridge": {
+      "s1_top50_both": 74.72118959107806,
+      "s1_seed8_anchor": 96.62047989185535,
+      "s2_union_both": 82.7475498479216,
+      "s3_top2_both": 2.8218992903007774,
+      "fail_s1_no_seed": 3.3795201081446438,
+      "fail_s2_hop2_miss": 15.528894896924635,
+      "fail_s3_rank_miss": 79.92565055762083,
+      "s3_retention_given_in_union": 3.4102511741882786,
+      "n": 5918
+    },
+    "comparison": {
+      "s1_top50_both": 99.73100201748487,
+      "s1_seed8_anchor": 99.05850706119705,
+      "s2_union_both": 99.93275050437121,
+      "s3_top2_both": 28.44653665097512,
+      "fail_s1_no_seed": 0.941492938802959,
+      "fail_s2_hop2_miss": 0.0,
+      "fail_s3_rank_miss": 71.4862138533961,
+      "s3_retention_given_in_union": 28.465679676985197,
+      "n": 1487
+    }
   }
 }

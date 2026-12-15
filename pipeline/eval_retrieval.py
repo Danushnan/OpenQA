@@ -28,6 +28,8 @@ ablation = [
 ]
 
 
+
+
 def run_retriever(retriever, dev_q, dev_q_embs, rrf_rows, rrf_scores,):
     latencies_ms = []
     pred_map = {}
@@ -42,7 +44,6 @@ def run_retriever(retriever, dev_q, dev_q_embs, rrf_rows, rrf_scores,):
     stats = compute_retrieval_stats(dev_q, pred_map)
     stats["Stage2_3_ms"] = float(np.mean(latencies_ms))
     return stats, pred_map
-
 
 def eval_dense_baseline(dev_q, dev_q_embs, corpus_embs, dev_500_set, batch_size=256):
     corpus_gpu = corpus_embs.to(DEVICE)
@@ -63,7 +64,6 @@ def eval_dense_baseline(dev_q, dev_q_embs, corpus_embs, dev_500_set, batch_size=
         "dev_500": compute_retrieval_stats(dev_q, preds, dev_500_set),
         "latency_ms_per_q": float(elapsed_ms),
     }
-
 
 @torch.inference_mode()
 def main():

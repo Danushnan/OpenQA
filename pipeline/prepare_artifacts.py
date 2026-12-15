@@ -23,6 +23,8 @@ DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 RRF_K = 60
 
 
+
+
 def resolve_row( title, sentences, id_to_row, title_to_rows, id2doc):
     clean_t = title.strip()
     if clean_t in id_to_row:
@@ -40,7 +42,6 @@ def resolve_row( title, sentences, id_to_row, title_to_rows, id2doc):
             if first_sent in id2doc[r]["raw_doc"].lower():
                 return r
     return candidates[0]
-
 
 def unpack_store(db_path):
     id_to_row = {}
@@ -61,7 +62,6 @@ def unpack_store(db_path):
     corpus_embs = torch.from_numpy(np.vstack(vec_chunks))
     return corpus_embs, id2doc, id_to_row, title_to_rows
 
-
 def fuse_rrf(dense_idx, bm25_idx, top_n = 50):
     scores_by_row = {}
     for rank, r in enumerate(dense_idx):
@@ -74,7 +74,6 @@ def fuse_rrf(dense_idx, bm25_idx, top_n = 50):
     raw_scores = np.array([s for _, s in ranked], dtype=np.float32)
     norm_scores = (raw_scores - raw_scores.min()) / (raw_scores.max() - raw_scores.min() + 1e-8)
     return rows, norm_scores
-
 
 def process_split( split_name, hf_split, encoder, corpus_gpu, bm25, stemmer, id_to_row, title_to_rows, id2doc, rng):
     ds = load_dataset("hotpotqa/hotpot_qa", "distractor", split=hf_split)
@@ -140,7 +139,6 @@ def process_split( split_name, hf_split, encoder, corpus_gpu, bm25, stemmer, id_
 
     np.savez_compressed(ARTIFACTS_DIR / f"{split_name}_hop1_rrf.npz", rows=top50_rows, scores=top50_scores)
 
-
 def main():
     ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
     rng = random.Random(42)
@@ -163,6 +161,7 @@ def main():
 
     for split_name, hf_split in [("dev", "validation"), ("train", "train")]:
         process_split(split_name, hf_split, encoder, corpus_gpu, bm25, stemmer, id_to_row, title_to_rows, id2doc, rng)
+
 
 
 if __name__ == "__main__":

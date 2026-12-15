@@ -22,6 +22,7 @@ ABLATION = [
 ]
 
 
+
 def cb_prompt(question):
     return (
         "Answer the following multi-hop question using your internal knowledge.\n"
@@ -29,7 +30,6 @@ def cb_prompt(question):
         "- Do not write a full sentence or repeat the question\n\n"
         f"Question: {question}\nAnswer:"
     )
-
 
 def main():
     parser = argparse.ArgumentParser(description="Downstream Frozen Reader QA")
@@ -105,7 +105,6 @@ def main():
     out_path = RESULTS_DIR / f"eval_qa_results({args.model}).json"
     out_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print(f"Saved JSON results to {out_path}")
-
 
 if __name__ == "__main__":
     main()

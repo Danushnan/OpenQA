@@ -8,11 +8,11 @@ _PUNCT_TABLE = str.maketrans("", "", string.punctuation)
 _ARTICLE_RE = re.compile(r"\b(a|an|the)\b")
 
 
+
 def normalize_answer(s):
     text = s.lower().translate(_PUNCT_TABLE)
     text = _ARTICLE_RE.sub(" ", text)
     return " ".join(text.split())
-
 
 def compute_em_f1(prediction, ground_truth):
     norm_pred = normalize_answer(prediction)
@@ -35,7 +35,6 @@ def compute_em_f1(prediction, ground_truth):
     f1 = (2 * precision * recall) / (precision + recall)
     return em, f1
 
-
 def _aggregate_buckets(buckets, metric_names):
     out = {}
     for split, rows in buckets.items():
@@ -45,7 +44,6 @@ def _aggregate_buckets(buckets, metric_names):
         for i, name in enumerate(metric_names):
             out[f"{split}_{name}"] = float(arr[:, i].mean() * 100.0)
     return out
-
 
 def compute_retrieval_stats(queries, pred_map, subset_indices = None):
     buckets = {"all": [], "bridge": [], "comparison": []}
@@ -69,7 +67,6 @@ def compute_retrieval_stats(queries, pred_map, subset_indices = None):
             buckets[q["type"]].append(row)
 
     return _aggregate_buckets(buckets, ("R@2", "R@5", "PairEM"))
-
 
 def compute_qa_stats(queries, answer_preds, subset_indices = None):
     buckets = {"all": [], "bridge": [], "comparison": []}

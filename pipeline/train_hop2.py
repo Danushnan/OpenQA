@@ -31,7 +31,6 @@ class ResidualHop2Predictor(nn.Module):
             out = self.net(inp)
         return F.normalize(out, p=2, dim=-1)
 
-
 def extract_trip(queries, id2doc, q_embs, corpus_embs):
     triples = []
     for q in queries:
@@ -60,7 +59,6 @@ def extract_trip(queries, id2doc, q_embs, corpus_embs):
 
     return np.array(triples, dtype=np.int32)
 
-
 @torch.inference_mode()
 def mine_tneg(triples, q_embs, corpus_embs, forbidden_rows, batch_size = 512):
     corpus_gpu = corpus_embs.to(DEVICE)
@@ -85,6 +83,9 @@ def mine_tneg(triples, q_embs, corpus_embs, forbidden_rows, batch_size = 512):
         hard_negs[start:end] = torch.topk(sims, k=10, dim=-1).indices.cpu().numpy()
 
     return hard_negs
+
+
+
 
 
 class Hop2Dataset(Dataset):
@@ -122,7 +123,6 @@ def eval_val_recall(model, val_triples, q_gpu, c_gpu):
                 hits += 1
 
     return hits / max(total, 1) * 100.0
-
 
 def train_variant(use_residual, save_name, fit_triples,fit_negs, val_triples, q_gpu, c_gpu,epochs= 12, batch_size= 512):
     loader = DataLoader(
@@ -172,7 +172,6 @@ def train_variant(use_residual, save_name, fit_triples,fit_negs, val_triples, q_
             torch.save(model.state_dict(), ART_DIR / save_name)
 
     print(f"Best {save_name}: val_r10={best_val_r10:.2f}%")
-
 
 def main():
     id2doc = json.loads((ART_DIR / "id2doc.json").read_text(encoding="utf-8"))

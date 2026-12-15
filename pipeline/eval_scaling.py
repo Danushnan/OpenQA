@@ -15,9 +15,11 @@ from retrieval import MultiHop2DPPRetriever
 from train_hop2 import ResidualHop2Predictor
 
 SCALING_MODES = [
-    ("Additive Beam (Row 4)", False, "4. + Diverse Hop-1 k-DPP (B=8)"),
-    ("Closed-Form 2-DPP (Row 5)", True, "5. + Closed-Form 2-DPP (Full)"),
+    ("Row 4", False, "Row 4 full"),
+    ("Row 5", True, "Row 5 full)"),
 ]
+
+
 
 
 def build_60k_rrf(dev_q, rrf_rows, rrf_scores, keep_set):
@@ -29,7 +31,6 @@ def build_60k_rrf(dev_q, rrf_rows, rrf_scores, keep_set):
             rows_60k[i, j] = r
             scores_60k[i, j] = s
     return rows_60k, scores_60k
-
 
 @torch.inference_mode()
 def main():
@@ -56,24 +57,24 @@ def main():
 
     scaling_curve = {}
 
-    hybrid_500k_preds = saved_preds["1. Hybrid Baseline (Top-2 RRF)"]
-    hybrid_500k_stats = compute_retrieval_stats(dev_q, hybrid_500k_preds)
-    hybrid_60k_preds = {q["idx"]: rrf_60k_rows[q["idx"], :5].tolist() for q in dev_q}
-    hybrid_60k_stats = compute_retrieval_stats(dev_q, hybrid_60k_preds)
+    h500k_p = saved_preds["1. Hybrid Baseline (Top-2 RRF)"]
+    h500k_s = compute_retrieval_stats(dev_q, h500k_p)
+    h60k_p = {q["idx"]: rrf_60k_rows[q["idx"], :5].tolist() for q in dev_q}
+    h60k_s = compute_retrieval_stats(dev_q, h60k_p)
     scaling_curve["Hybrid Baseline (Row 1)"] = {
-        "60k": hybrid_60k_stats,
-        "500k": hybrid_500k_stats,
-        "delta_pair_em": float(hybrid_500k_stats["all_PairEM"] - hybrid_60k_stats["all_PairEM"]),
+        "60k": h60k_s,
+        "500k": h500k_s,
+        "delta_pair_em": float(h500k_s["all_PairEM"] - h60k_s["all_PairEM"]),
     }
 
     for mode_label, use_2dpp, row_key in SCALING_MODES:
-        ret_60k = MultiHop2DPPRetriever( corpus_embs, res_model, B=8, M=10, alpha=alpha, use_kdpp_hop1=True, use_null_hop=True, use_2dpp_pruning=use_2dpp, subset_rows=dev_60k_tensor)
-        stats_60k, _ = run_retriever(ret_60k, dev_q, dev_q_embs, rrf_60k_rows, rrf_60k_scores)
-        stats_500k = compute_retrieval_stats(dev_q, saved_preds[row_key])
-        delta = float(stats_500k["all_PairEM"] - stats_60k["all_PairEM"])
+        ret_60k = MultiHop2DPPRetriever(corpus_embs, res_model, B=8, M=10, alpha=alpha, use_kdpp_hop1=True, use_null_hop=True, use_2dpp_pruning=use_2dpp, subset_rows=dev_60k_tensor)
+        s_60k, _ = run_retriever(ret_60k, dev_q, dev_q_embs, rrf_60k_rows, rrf_60k_scores)
+        s_500k = compute_retrieval_stats(dev_q, saved_preds[row_key])
+        delta = float(s_500k["all_PairEM"] - s_60k["all_PairEM"])
         scaling_curve[mode_label] = {
-            "60k": stats_60k,
-            "500k": stats_500k,
+            "60k": s_60k,
+            "500k": s_500k,
             "delta_pair_em": delta,
         }
         print(f"{mode_label} | 60k->500k PairEM delta: {delta:+.2f}%")
@@ -83,7 +84,6 @@ def main():
     summary["scaling_curve"] = scaling_curve
     out_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print(f"Updated scaling curve in {out_path}")
-
 
 if __name__ == "__main__":
     main()

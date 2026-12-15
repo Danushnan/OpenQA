@@ -1,20 +1,20 @@
 \begin{table*}[t]
 \centering
 \small
-\begin{tabular}{lccccccrr}
+\begin{tabular}{lccccccrrr}
 \toprule
-System & R@2 & PairEM & EM & F1 & Bridge F1 & Comp. F1 & Tokens & Lat. (ms) \\
+System & R@2 & PairEM & EM & F1 & Bridge F1 & Comp. F1 & Ret. (ms) & Tokens & API (ms) \\
 \midrule
-Dense Only (BGE-large) & -- & -- & 33.77 & 43.52 & 37.44 & 67.73 & 285.0 & 83.5 \\
-1. Hybrid Baseline (Top-2 RRF) & -- & -- & 33.56 & 43.19 & 38.62 & 61.38 & 285.0 & 83.5 \\
-5. + Closed-Form 2-DPP (Full) & -- & -- & 23.92 & 31.12 & 24.08 & 59.15 & 285.0 & 83.5 \\
-LLM Decomp + RAG & -- & -- & 27.63 & 36.66 & 32.15 & 54.58 & 366.8 & 110.4 \\
-LLM baseline & -- & -- & 14.90 & 21.16 & 13.69 & 50.90 & 285.0 & 83.5 \\
-row2\_concat & -- & -- & 34.31 & 44.33 & 39.02 & 65.46 & 285.0 & 83.5 \\
-row3\_residual & -- & -- & 36.29 & 46.48 & 40.67 & \textbf{69.59} & 285.0 & 83.5 \\
-row4\_kdpp & -- & -- & \textbf{36.31} & \textbf{46.69} & \textbf{41.00} & 69.34 & 285.0 & 83.5 \\
+Closed-Book LLM (No Context) & -- & -- & 14.90 & 21.16 & 13.69 & 50.90 & -- & 285.0 & 83.5 \\
+Dense Only (BGE-large) & 61.77 & 32.87 & 33.77 & 43.52 & 37.44 & 67.73 & 0.12 & 285.0 & 83.5 \\
+1. Hybrid Baseline (Top-2 RRF) & 60.68 & 30.03 & 33.56 & 43.19 & 38.62 & 61.38 & 0.00 & 285.0 & 83.5 \\
+2. + Concat Hop-2 MLP & 61.50 & 35.12 & 34.31 & 44.33 & 39.02 & 65.46 & 7.34 & 285.0 & 83.5 \\
+3. + Residual Diff \& Null-Hop & \textbf{63.90} & \textbf{40.12} & 36.29 & 46.48 & 40.67 & \textbf{69.59} & 7.50 & 285.0 & 83.5 \\
+4. + $k$-DPP Hop-1 ($B=8$) & 63.78 & 39.77 & \textbf{36.31} & \textbf{46.69} & \textbf{41.00} & 69.34 & 15.17 & 285.0 & 83.5 \\
+5. + Closed-Form 2-DPP (Full) & 39.37 & 7.97 & 23.92 & 31.12 & 24.08 & 59.15 & 13.07 & 285.0 & 83.5 \\
+LLM Decomp + RAG & -- & 9.09 & 27.63 & 36.66 & 32.15 & 54.58 & -- & 366.8 & 110.4 \\
 \midrule
-gold\_oracle & -- & -- & 58.34 & 73.35 & 73.50 & 72.76 & 285.0 & 83.5 \\
+Oracle Context (Upper Bound) & -- & -- & 58.34 & 73.35 & 73.50 & 72.76 & -- & 285.0 & 83.5 \\
 \bottomrule
 \end{tabular}
 \caption{HotpotQA dev retrieval and downstream frozen-reader QA results across baselines and ablation variants.}
