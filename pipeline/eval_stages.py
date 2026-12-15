@@ -1,3 +1,4 @@
+import glob
 import json
 from pathlib import Path
 import sys
@@ -9,7 +10,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from retrieval import greedy_kdpp_select, MultiHop2DPPRetriever
+from retrieval import greedy_kdpp, MultiHop2DPPRetriever
 from train_hop2 import ResidualHop2Predictor
 
 ARTIFACTS_DIR = ROOT_DIR / "artifacts"
@@ -23,8 +24,25 @@ CONFIGS = [
 ]
 
 
+def _doc_title(id2doc, row_idx: int) -> str:
+    doc = id2doc[str(row_idx)] if isinstance(id2doc, dict) else id2doc[row_idx]
+    if isinstance(doc, dict):
+        return doc.get("title", "")
+    first_line = str(doc).splitlines()[0] if doc else ""
+    return first_line.removeprefix("Title: ").strip()
+
+
+def _load_qa_predictions() -> dict:
+    matches = sorted(glob.glob(str(RESULTS_DIR / "eval_qa_results*.json")))
+    if not matches:
+        return {}
+    data = json.loads(Path(matches[0]).read_text(encoding="utf-8"))
+    preds = data.get("full_dev_predictions", data)
+    return preds.get("row5_2dpp", {}) if isinstance(preds, dict) else {}
+
+
 @torch.inference_mode()
-def trace_query_funnel( retriever, zq, cand_rows_np, cand_scores_np, gold_rows):
+def trace_query_funnel(retriever, zq, cand_rows_np, cand_scores_np, gold_rows: set[int]):
     zq_f = zq.to(DEVICE).float()
     cand_rows = torch.tensor(cand_rows_np, dtype=torch.long, device=DEVICE)
     cand_scores = torch.tensor(cand_scores_np, dtype=torch.float32, device=DEVICE)
@@ -33,7 +51,7 @@ def trace_query_funnel( retriever, zq, cand_rows_np, cand_scores_np, gold_rows):
     in_s1_pool = gold_rows.issubset(cand_rows.tolist())
 
     if retriever.use_kdpp_hop1:
-        seed_idx = greedy_kdpp_select(cand_embs, cand_scores, k=retriever.B, gamma=1.0)
+        seed_idx = greedy_kdpp(cand_embs, cand_scores, k=retriever.B)
     else:
         seed_idx = list(range(min(retriever.B, cand_rows.size(0))))
     seed_rows = cand_rows[seed_idx]
@@ -94,13 +112,18 @@ def trace_query_funnel( retriever, zq, cand_rows_np, cand_scores_np, gold_rows):
 
     pair_scores.fill_diagonal_(-1e9)
     i_best, j_best = divmod(int(torch.argmax(pair_scores)), num_pool)
-    top2_rows = {int(pool_rows[i_best]), int(pool_rows[j_best])}
+    top2_list = [int(pool_rows[i_best]), int(pool_rows[j_best])]
+    top2_set = set(top2_list)
 
     return {
         "s1_top50_both": in_s1_pool,
         "s1_seed8_anchor": has_1_anchor,
         "s2_union_both": in_s2_union,
-        "s3_top2_both": gold_rows.issubset(top2_rows),
+        "s3_top2_both": gold_rows.issubset(top2_set),
+        "fail_s1_no_seed": not has_1_anchor,
+        "fail_s2_hop2_miss": has_1_anchor and not in_s2_union,
+        "fail_s3_rank_miss": in_s2_union and not gold_rows.issubset(top2_set),
+        "top2_rows": top2_list,
     }
 
 
@@ -109,6 +132,9 @@ def main():
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
     dev_q = json.loads((ARTIFACTS_DIR / "dev_queries.json").read_text(encoding="utf-8"))
+    id2doc = json.loads((ARTIFACTS_DIR / "id2doc.json").read_text(encoding="utf-8"))
+    qa_preds_r5 = _load_qa_predictions()
+
     tuned_path = ARTIFACTS_DIR / "tuned_config.json"
     alpha = json.loads(tuned_path.read_text(encoding="utf-8")).get("alpha", 1.25) if tuned_path.exists() else 1.25
 
@@ -118,41 +144,114 @@ def main():
 
     model = ResidualHop2Predictor(dim=1024, use_residual=True)
     model.load_state_dict(torch.load(ARTIFACTS_DIR / "residual_hop2_mlp.pt", map_location=DEVICE, weights_only=True))
+    model.to(DEVICE).eval()
 
     valid_queries = [q for q in dev_q if len(q["gold_rows"]) == 2]
-    n_valid = len(valid_queries)
     results = {}
+    per_config_traces = {}
 
-    print(f"Funnel audit (N={n_valid}, alpha={alpha})")
+    print(f"Funnel audit (N={len(valid_queries)}, alpha={alpha})")
     for name, flags in CONFIGS:
         retriever = MultiHop2DPPRetriever(corpus_embs, model, B=8, M=10, alpha=alpha, **flags)
-        counts = {"s1_top50_both": 0, "s1_seed8_anchor": 0, "s2_union_both": 0, "s3_top2_both": 0}
+        splits = {"all": [], "bridge": [], "comparison": []}
+        traces = {}
 
         for q in valid_queries:
             idx = q["idx"]
-            flags_hit = trace_query_funnel(
+            hit = trace_query_funnel(
                 retriever,
                 dev_q_embs[idx],
                 dev_rrf["rows"][idx],
                 dev_rrf["scores"][idx],
                 set(q["gold_rows"]),
             )
-            for k, hit in flags_hit.items():
-                counts[k] += int(hit)
+            traces[idx] = hit
+            splits["all"].append(hit)
+            qtype = q.get("type", "bridge")
+            if qtype in splits:
+                splits[qtype].append(hit)
 
-        pcts = {k: v / n_valid * 100.0 for k, v in counts.items()}
-        pcts["s3_retention_given_in_union"] = (counts["s3_top2_both"] / max(counts["s2_union_both"], 1)) * 100.0
-        results[name] = pcts
+        per_config_traces[name] = traces
+        results[name] = {}
 
-        print(
-            f"{name} | S1_pool={pcts['s1_top50_both']:.2f}% | S1_seed={pcts['s1_seed8_anchor']:.2f}% | "
-            f"S2_union={pcts['s2_union_both']:.2f}% | S3_top2={pcts['s3_top2_both']:.2f}% | "
-            f"ret={pcts['s3_retention_given_in_union']:.2f}%"
-        )
+        metric_keys = [
+            "s1_top50_both",
+            "s1_seed8_anchor",
+            "s2_union_both",
+            "s3_top2_both",
+            "fail_s1_no_seed",
+            "fail_s2_hop2_miss",
+            "fail_s3_rank_miss",
+        ]
+        for split_name, rows in splits.items():
+            n = max(len(rows), 1)
+            agg = {k: sum(int(r[k]) for r in rows) / n * 100.0 for k in metric_keys}
+            in_union = sum(int(r["s2_union_both"]) for r in rows)
+            top2_hits = sum(int(r["s3_top2_both"]) for r in rows)
+            agg["s3_retention_given_in_union"] = (top2_hits / max(in_union, 1)) * 100.0
+            agg["n"] = len(rows)
+            results[name][split_name] = agg
 
-    out_path = RESULTS_DIR / "funnel_retention.json"
-    out_path.write_text(json.dumps(results, indent=2), encoding="utf-8")
-    print(f"Wrote {out_path}")
+        for split_name in ("all", "bridge", "comparison"):
+            a = results[name][split_name]
+            print(
+                f"{name} [{split_name:<10}] | S1_pool={a['s1_top50_both']:.2f}% | S1_seed={a['s1_seed8_anchor']:.2f}% | "
+                f"S2_union={a['s2_union_both']:.2f}% | S3_top2={a['s3_top2_both']:.2f}% | "
+                f"ret={a['s3_retention_given_in_union']:.2f}% | "
+                f"drops(S1/S2/S3)={a['fail_s1_no_seed']:.1f}/{a['fail_s2_hop2_miss']:.1f}/{a['fail_s3_rank_miss']:.1f}%"
+            )
+
+    r4_name = CONFIGS[1][0]
+    r5_name = CONFIGS[2][0]
+    cases = {
+        "comparison_2dpp_win": [],
+        "bridge_stage2_rescue": [],
+        "bridge_stage2_hop2_failure": [],
+        "bridge_stage3_ranking_failure": [],
+        "stage1_no_seed_failure": [],
+    }
+
+    for q in valid_queries:
+        idx = q["idx"]
+        qid = q["qid"]
+        qtype = q.get("type", "bridge")
+        t4 = per_config_traces[r4_name][idx]
+        t5 = per_config_traces[r5_name][idx]
+
+        entry = {
+            "qid": qid,
+            "idx": idx,
+            "type": qtype,
+            "question": q["question"],
+            "gold_answer": q.get("answer", ""),
+            "row5_pred_answer": qa_preds_r5.get(qid, qa_preds_r5.get(str(idx), "")),
+            "gold_titles": [_doc_title(id2doc, r) for r in q["gold_rows"]],
+            "row4_top2_titles": [_doc_title(id2doc, r) for r in t4["top2_rows"]],
+            "row5_top2_titles": [_doc_title(id2doc, r) for r in t5["top2_rows"]],
+            "stage_flags_row5": {k: v for k, v in t5.items() if k != "top2_rows"},
+        }
+
+        if qtype == "comparison" and t4["s2_union_both"] and not t4["s3_top2_both"] and t5["s3_top2_both"]:
+            if len(cases["comparison_2dpp_win"]) < 5:
+                cases["comparison_2dpp_win"].append(entry)
+        elif qtype == "bridge" and not t5["s1_top50_both"] and t5["s3_top2_both"]:
+            if len(cases["bridge_stage2_rescue"]) < 5:
+                cases["bridge_stage2_rescue"].append(entry)
+        elif qtype == "bridge" and t5["fail_s2_hop2_miss"]:
+            if len(cases["bridge_stage2_hop2_failure"]) < 5:
+                cases["bridge_stage2_hop2_failure"].append(entry)
+        elif qtype == "bridge" and t5["fail_s3_rank_miss"]:
+            if len(cases["bridge_stage3_ranking_failure"]) < 5:
+                cases["bridge_stage3_ranking_failure"].append(entry)
+        elif t5["fail_s1_no_seed"]:
+            if len(cases["stage1_no_seed_failure"]) < 5:
+                cases["stage1_no_seed_failure"].append(entry)
+
+    out_funnel = RESULTS_DIR / "funnel_retention.json"
+    out_cases = RESULTS_DIR / "funnel_case_studies.json"
+    out_funnel.write_text(json.dumps(results, indent=2), encoding="utf-8")
+    out_cases.write_text(json.dumps(cases, indent=2), encoding="utf-8")
+    print(f"Wrote {out_funnel} and {out_cases}")
 
 
 if __name__ == "__main__":

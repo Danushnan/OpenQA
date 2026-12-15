@@ -1,0 +1,21 @@
+name: openqa
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.11
+  - pip
+  - numpy>=1.26,<3.0
+  - scipy>=1.11
+  - tqdm>=4.66
+  - faiss-cpu>=1.8
+  - pip:
+      - sentence-transformers>=3.0
+      - transformers>=4.44
+      - datasets>=2.20
+      - bm25s>=0.2.0
+      - PyStemmer>=2.2.0.1
+      - pydantic>=2.7
+      - pydantic-settings>=2.3
+      - python-dotenv>=1.0
+      - mistralai>=1.0

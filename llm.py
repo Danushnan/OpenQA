@@ -130,9 +130,23 @@ def _backoff_seconds(exc, attempt, base = 2.0, cap = 60.0):
 
 
 class BatchedLLM(LLM):
+    _RETRYABLE_STATUS = {429, 500, 502, 503, 504}
+
     def __init__(self, model: str = "ministral-3b-latest"):
         super().__init__(model=model)
         self._client = Mistral(api_key=settings.MISTRAL_API_KEY)
+
+    def _call_with_retry(self, fn, *args, max_retries: int = 6, base_delay: float = 5.0, **kwargs):
+        """Retries transient Mistral API (429/5xx) and network errors with exponential backoff."""
+        for attempt in range(max_retries):
+            try:
+                return fn(*args, **kwargs)
+            except Exception as e:
+                status = getattr(e, "status_code", None)
+                is_transient = status in self._RETRYABLE_STATUS or isinstance(e, (ConnectionError, TimeoutError))
+                if not is_transient or attempt == max_retries - 1:
+                    raise
+                time.sleep(min(base_delay * (2 ** attempt), 60.0))
 
     def _build_response_format_payload(self, response_format) -> dict:
         """Converts a Pydantic model into a compact strict JSON schema response_format."""
@@ -206,11 +220,13 @@ class BatchedLLM(LLM):
             for r in requests_payload
         ).encode("utf-8")
 
-        uploaded = self._client.files.upload(
+        uploaded = self._call_with_retry(
+            self._client.files.upload,
             file={"file_name": "batch_requests.jsonl", "content": io.BytesIO(jsonl_bytes)},
             purpose="batch",
         )
-        job = self._client.batch.jobs.create(
+        job = self._call_with_retry(
+            self._client.batch.jobs.create,
             input_files=[uploaded.id],
             model=self.model,
             endpoint="/v1/chat/completions",
@@ -221,7 +237,7 @@ class BatchedLLM(LLM):
             completed_prev = 0
             while job.status in ("QUEUED", "RUNNING"):
                 time.sleep(poll_interval)
-                job = self._client.batch.jobs.get(job_id=job.id)
+                job = self._call_with_retry(self._client.batch.jobs.get, job_id=job.id)
                 done_now = (job.succeeded_requests or 0) + (job.failed_requests or 0)
                 if done_now > completed_prev:
                     pbar.update(done_now - completed_prev)
@@ -235,7 +251,7 @@ class BatchedLLM(LLM):
             return {}, 0.0, 0.0
 
         # 3. Download and parse output file
-        output_stream = self._client.files.download(file_id=job.output_file)
+        output_stream = self._call_with_retry(self._client.files.download, file_id=job.output_file)
         output_text = output_stream.read().decode("utf-8")
 
         # Restore original key types (int vs str)

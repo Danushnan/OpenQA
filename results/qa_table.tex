@@ -1,0 +1,22 @@
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{lccccccrr}
+\toprule
+System & R@2 & PairEM & EM & F1 & Bridge F1 & Comp. F1 & Tokens & Lat. (ms) \\
+\midrule
+Dense Only (BGE-large) & -- & -- & 33.77 & 43.52 & 37.44 & 67.73 & 285.0 & 83.5 \\
+1. Hybrid Baseline (Top-2 RRF) & -- & -- & 33.56 & 43.19 & 38.62 & 61.38 & 285.0 & 83.5 \\
+5. + Closed-Form 2-DPP (Full) & -- & -- & 23.92 & 31.12 & 24.08 & 59.15 & 285.0 & 83.5 \\
+LLM Decomp + RAG & -- & -- & 27.63 & 36.66 & 32.15 & 54.58 & 366.8 & 110.4 \\
+LLM baseline & -- & -- & 14.90 & 21.16 & 13.69 & 50.90 & 285.0 & 83.5 \\
+row2\_concat & -- & -- & 34.31 & 44.33 & 39.02 & 65.46 & 285.0 & 83.5 \\
+row3\_residual & -- & -- & 36.29 & 46.48 & 40.67 & \textbf{69.59} & 285.0 & 83.5 \\
+row4\_kdpp & -- & -- & \textbf{36.31} & \textbf{46.69} & \textbf{41.00} & 69.34 & 285.0 & 83.5 \\
+\midrule
+gold\_oracle & -- & -- & 58.34 & 73.35 & 73.50 & 72.76 & 285.0 & 83.5 \\
+\bottomrule
+\end{tabular}
+\caption{HotpotQA dev retrieval and downstream frozen-reader QA results across baselines and ablation variants.}
+\label{tab:hotpotqa_results}
+\end{table*}

@@ -10,10 +10,10 @@ ART_DIR = Path("artifacts")
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
 
-def greedy_kdpp(cand_embs: torch.Tensor, rel_scores: torch.Tensor, k: int = 8, gamma: float = 1.0):
+def greedy_kdpp(cand_embs: torch.Tensor, rel_scores: torch.Tensor, k: int = 8):
     n_cands, dim = cand_embs.shape
     k = min(k, n_cands)
-    weights = torch.clamp(rel_scores, min=1e-6).pow(gamma)
+    weights = torch.clamp(rel_scores, min=1e-6)
     orth_basis = torch.zeros((k, dim), device=cand_embs.device, dtype=cand_embs.dtype)
     m_gains = weights.square()
     selected: list[int] = []
@@ -59,7 +59,7 @@ class MultiHop2DPPRetriever:
         cand_embs = self.corpus_embs[cand_rows].float()
 
         if self.use_kdpp_hop1:
-            seed_idx = greedy_kdpp(cand_embs, cand_scores, k=self.B, gamma=1.0)
+            seed_idx = greedy_kdpp(cand_embs, cand_scores, k=self.B)
         else:
             seed_idx = list(range(min(self.B, cand_rows.size(0))))
 

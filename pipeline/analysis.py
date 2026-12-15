@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from retrieval import greedy_kdpp_select
+from retrieval import greedy_kdpp
 from train_hop2 import ResidualHop2Predictor
 
 ART_DIR = Path("artifacts")
@@ -127,7 +127,7 @@ def find_comp_fail(dev_q, id2doc, corpus_embs, dev_q_embs, rrf_rows, rrf_scores,
 
         cand_rows = torch.tensor(rrf_rows[idx], dtype=torch.long, device=DEVICE)
         cand_scores = torch.tensor(rrf_scores[idx], dtype=torch.float32, device=DEVICE)
-        seed_local = greedy_kdpp_select(corpus_gpu[cand_rows].float(), cand_scores, k=8, gamma=1.0)
+        seed_local = greedy_kdpp(corpus_gpu[cand_rows].float(), cand_scores, k=8)
         seed_rows = set(cand_rows[seed_local].cpu().tolist())
 
         hits = [g for g in gold if g in seed_rows]

@@ -1,0 +1,128 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{fancyhdr}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+
+\hypersetup{
+    pdftitle={Constructing a paper: The article template for Constructions},
+    pdfauthor={Some Author, Another Author and Yet Another Author}
+}
+
+% Running headers and footers
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LO]{Author 1 \& Author 2}
+\fancyhead[RE]{Short title}
+\fancyhead[RO,LE]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Corresponding author macro (replaces class macro)
+\newcommand{\correspondingauthor}{Random Author, University of Somewhere, random.author@uni-somewhere.edu}
+
+% Fallback heading font command (replaces class macro)
+\newcommand{\headingfont}[1]{#1}
+
+% Custom hyphenation
+\hyphenation{
+    hy-phe-na-tion
+    num-bered
+}
+
+% Right-aligned X column type for tabularx
+\newcolumntype{Y}{>{\raggedleft\arraybackslash}X}
+
+\raggedbottom
+
+\begin{document}
+
+\thispagestyle{plain}
+
+\begin{flushright}
+\small \textit{Constructions} \\
+\small doi 10.24338/cons-xxx
+\end{flushright}
+
+\vspace{24pt}
+\begin{center}
+    {\LARGE \headingfont{\textbf{Constructing a paper: The article template for "Constructions"}}}
+\end{center}
+
+\begin{center}
+\vspace{4pt}
+{\large
+    Some Author\textsuperscript{1}, Another Author\textsuperscript{2} \& Yet Another Author\textsuperscript{2}
+}
+
+\vspace{4pt}
+{\small
+    \textsuperscript{1} University of Somewhere \quad \textsuperscript{2} Random University
+}
+\end{center}
+
+\vspace{12pt}
+
+\section{Introduction}
+Multi-hop question answering requires retrieving two supporting paragraphs $(p_1, p_2)$ to answer a single question $q$. Standard hybrid retrievers (dense embeddings and BM25 combined via RRF) score each paragraph independently against $q$. This leads to two common errors when selecting only two paragraphs: on comparison questions, top-$2$ ranking often picks two similar paragraphs about one entity while missing the second; on bridge questions, $p_2$ depends on an intermediate entity inside $p_1$ and shares too few keywords with $q$ to be retrieved in one step. Using an LLM to decompose $q$ into sub-questions solves this, but adds extra token and latency costs before retrieval even begins.
+
+In this work, we ask whether conditioned second-hop vector prediction combined with closed-form $2 \times 2$ Determinantal Point Process (2-DPP) pair selection can recover complementary paragraph pairs without extra LLM calls. Our main contributions are:
+\begin{enumerate}
+    \item \textbf{Difference-Conditioned Residual Predictor:} A lightweight network that takes $[\mathbf{q} \,\|\, \mathbf{v}_1 \,\|\, \mathbf{q} - \mathbf{v}_1]$ with a linear skip connection $W_{\mathrm{res}}\Delta$ and a zero-vector null-hop branch to handle both bridge shifts and comparison queries.
+    \item \textbf{Two-Stage DPP Selection:} Using greedy $k$-DPP to pick diverse starter paragraphs from initial search results, followed by closed-form 2-DPP scoring $(1 - \cos^2(\mathbf{v}_i, \mathbf{v}_j))$ to penalise redundant pairs in one matrix pass.
+    \item \textbf{Asymmetric Pool Scoring:} Weighting newly expanded paragraphs lower ($0.5\times$) in the first-hop slot and pairing them with null-hop predictions so second-hop passages do not crowd out primary anchors.
+\end{enumerate}
+
+\section{Methodology}
+Every Wikipedia paragraph $i$ is pre-encoded into a unit vector $\mathbf{v}_i \in \mathbb{R}^{1024}$ and indexed with BM25. Given a question $q$ with unit vector $\mathbf{q} \in \mathbb{R}^{1024}$, our method retrieves two supporting paragraphs in five stages.
+
+\subsection{Stage 1: Initial Hybrid Search}
+We fetch the top-$100$ paragraphs by cosine similarity $\cos(\mathbf{q}, \mathbf{v}_i)$ and the top-$100$ paragraphs by BM25 keyword matching. Both ranked lists are combined into an initial candidate pool using Reciprocal Rank Fusion (RRF):
+\begin{equation}
+    r_{\mathrm{RRF}}(i) = \frac{1}{60 + \mathrm{rank}_{\mathrm{dense}}(i)} + \frac{1}{60 + \mathrm{rank}_{\mathrm{BM25}}(i)}.
+\end{equation}
+
+\subsection{Stage 2: Diverse Starter Selection (\texorpdfstring{$k$}{k}-DPP)}
+From the initial pool, we greedily pick $B = 8$ diverse starter paragraphs using a Determinantal Point Process ($k$-DPP). Starting with an empty starter set $\mathcal{S}$, we add one paragraph at a time by maximising its RRF score weighted by how orthogonal its vector is to the paragraphs already picked:
+\begin{equation}
+    s_t = \arg\max_{i \notin \mathcal{S}} \; r_{\mathrm{RRF}}(i)^2 \, d_{\perp}^2(\mathbf{v}_i, \mathcal{S}),
+\end{equation}
+where $d_{\perp}(\mathbf{v}_i, \mathcal{S})$ is the residual norm of $\mathbf{v}_i$ after projecting out the previously selected vectors.
+
+\subsection{Stage 3: Second-Hop Prediction and Pool Expansion}
+A small neural network $f_\theta$ takes the question vector $\mathbf{q}$, a starter paragraph vector $\mathbf{v}_1$, and their difference $\Delta = \mathbf{q} - \mathbf{v}_1$ to predict a unit vector $\hat{\mathbf{v}}_2$ pointing toward the missing second paragraph:
+\begin{equation}
+    \hat{\mathbf{v}}_2 = f_\theta(\mathbf{q}, \mathbf{v}_1) = \mathrm{normalise}\!\left(\mathrm{MLP}\!\left([\mathbf{q} \,\|\, \mathbf{v}_1 \,\|\, \Delta]\right) + W_{\mathrm{res}}\Delta\right),
+\end{equation}
+where $\mathrm{MLP}$ is a two-layer feedforward network and $W_{\mathrm{res}}$ is a linear skip projection.
+
+\paragraph{Training.}
+We build training triples $(q, p_1, p_2)$ from the HotpotQA training split by ordering bridge pairs via title mentions and including both orders for comparison pairs. Hard negatives are mined near $\mathrm{normalise}(\mathbf{q} + \mathbf{v}_2)$ with development paragraphs excluded. The network is trained with a contrastive loss ($\tau = 0.05$), replacing $\mathbf{v}_1$ with a zero vector $\mathbf{0}$ with probability $0.15$.
+
+\paragraph{Pool Expansion.}
+At test time, we run $f_\theta$ in one batch on the $B$ starter vectors plus $\mathbf{0}$ ($B + 1$ inputs). Each predicted vector retrieves its top-$M$ ($M = 10$) nearest paragraphs by cosine similarity, which are merged with the Stage~1 candidates into a combined pool.
+
+\subsection{Stage 4: Best Paragraph Pair Selection (2-DPP)}
+To pick the final pair $(i^*, j^*)$ from the combined pool without selecting near-duplicates, we combine a first-hop score $r_1(i)$ and a predicted second-hop score $r_2(j \mid i)$, weighted by a diversity penalty:
+\begin{equation}
+    (i^*, j^*) = \arg\max_{i \neq j} \Big(r_1(i) + \alpha \, r_2(j \mid i)\Big)\Big(1 - \cos^2(\mathbf{v}_i, \mathbf{v}_j)\Big),
+\end{equation}
+where:
+\begin{itemize}
+    \item $r_1(i)$ is $r_{\mathrm{RRF}}(i)$ for Stage~1 paragraphs, or $0.5$ times the min--max normalised cosine similarity to $\mathbf{q}$ for newly added paragraphs;
+    \item $r_2(j \mid i)$ is the min--max normalised cosine similarity between paragraph $j$ and the second-hop prediction from anchor $i$ (or from $\mathbf{0}$ if $i$ is not a starter paragraph);
+    \item $\alpha$ is a scalar weight tuned on a validation subset.
+\end{itemize}
+
+\subsection{Stage 5: Answer Extraction}
+The two selected paragraphs are placed into a single prompt and passed to a frozen LLM reader to generate the final short answer.
+
+\subsection{Design Rationale and Limitations}
+Stages~1 and~5 use standard components: hybrid RRF ($k = 60$) combines lexical and dense rankings without score calibration, while a frozen single-pass reader isolates retrieval performance.
+
+Our design targets Stages~2--4. Greedy $k$-DPP stops near-duplicates from filling the $B = 8$ starter slots. In Stage~3, the skip connection $W_{\mathrm{res}}\Delta$ predicts a shift from $\mathbf{q} - \mathbf{v}_1$ without overwriting $\mathbf{q}$, while the zero-vector input handles queries whose supporting paragraphs already match $\mathbf{q}$. In Stage~4, the factor $1 - \cos^2(\mathbf{v}_i, \mathbf{v}_j)$ penalises redundant pairs in one matrix pass over the combined pool.
+
+Two limitations remain: Stage~3 fails if no gold paragraph enters the $B = 8$ starters, and encoding a full paragraph into one vector $\mathbf{v}_1$ can blur distinct entities when $p_1$ covers multiple topics.
+\end{document}

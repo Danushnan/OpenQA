@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 import sys
 import time
-
+import argparse
 import numpy as np
 import torch
 from tqdm import tqdm
@@ -67,10 +67,18 @@ def eval_dense_baseline(dev_q, dev_q_embs, corpus_embs, dev_500_set, batch_size=
 
 @torch.inference_mode()
 def main():
+    parser = argparse.ArgumentParser(description="Retrieval Evaluation")
+    parser.add_argument("--only-main", action="store_true", help="Evaluate only Row 5 (+ Closed-Form 2-DPP)")
+    args = parser.parse_args()
+
+    global ablation
+    if args.only_main:
+        ablation = [("5. + Closed-Form 2-DPP (Full)", "res", dict(use_kdpp_hop1=True, use_null_hop=True, use_2dpp_pruning=True))]
+
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
     dev_q = json.loads((ARTIFACTS_DIR / "dev_queries.json").read_text(encoding="utf-8"))
-    dev_500_set = set(json.loads((ARTIFACTS_DIR / "dev_500_ids.json").read_text(encoding="utf-8")))
+    dev_500_set = set(json.loads((ARTIFACTS_DIR / "dev_500_ids.json").read_text(encoding="utf-8"))) if (ARTIFACTS_DIR / "dev_500_ids.json").exists() else set()
 
     tuned_path = ARTIFACTS_DIR / "tuned_config.json"
     alpha = json.loads(tuned_path.read_text(encoding="utf-8"))["alpha"] if tuned_path.exists() else 0.85
@@ -83,10 +91,12 @@ def main():
     res_model = ResidualHop2Predictor(dim=1024, use_residual=True)
     res_model.load_state_dict(torch.load(ARTIFACTS_DIR / "residual_hop2_mlp.pt", map_location=DEVICE, weights_only=True))
 
-    cat_model = ResidualHop2Predictor(dim=1024, use_residual=False)
-    cat_model.load_state_dict(torch.load(ARTIFACTS_DIR / "concat_hop2_mlp.pt", map_location=DEVICE, weights_only=True))
+    models = {"res": res_model}
+    if not args.only_main:
+        cat_model = ResidualHop2Predictor(dim=1024, use_residual=False)
+        cat_model.load_state_dict(torch.load(ARTIFACTS_DIR / "concat_hop2_mlp.pt", map_location=DEVICE, weights_only=True))
+        models["cat"] = cat_model
 
-    models = {"res": res_model, "cat": cat_model}
     saved_preds = {}
     summary = {
         "alpha": alpha,
@@ -95,20 +105,21 @@ def main():
         "scaling_curve": {},
     }
 
-    dense_preds, dense_info = eval_dense_baseline(dev_q, dev_q_embs, corpus_embs, dev_500_set)
-    saved_preds["Dense-Only"] = dense_preds
-    summary["core_baselines"]["Dense-Only"] = dense_info
-    print(
-        f"Dense-Only | R@2: {dense_info['full']['all_R@2']:.2f}% | "
-        f"PairEM: {dense_info['full']['all_PairEM']:.2f}% | {dense_info['latency_ms_per_q']:.2f} ms/q"
-    )
+    if not args.only_main:
+        dense_preds, dense_info = eval_dense_baseline(dev_q, dev_q_embs, corpus_embs, dev_500_set)
+        saved_preds["Dense-Only"] = dense_preds
+        summary["core_baselines"]["Dense-Only"] = dense_info
+        print(
+            f"Dense-Only | R@2: {dense_info['full']['all_R@2']:.2f}% | "
+            f"PairEM: {dense_info['full']['all_PairEM']:.2f}% | {dense_info['latency_ms_per_q']:.2f} ms/q"
+        )
 
-    hybrid_preds = {q["idx"]: rrf_rows[q["idx"], :5].tolist() for q in dev_q}
-    hybrid_full = compute_retrieval_stats(dev_q, hybrid_preds)
-    hybrid_500 = compute_retrieval_stats(dev_q, hybrid_preds, dev_500_set)
-    saved_preds["1. Hybrid Baseline (Top-2 RRF)"] = hybrid_preds
-    summary["core_baselines"]["Hybrid RRF"] = {"full": hybrid_full, "dev_500": hybrid_500}
-    print(f"Hybrid RRF | R@2: {hybrid_full['all_R@2']:.2f}% | PairEM: {hybrid_full['all_PairEM']:.2f}%")
+        hybrid_preds = {q["idx"]: rrf_rows[q["idx"], :5].tolist() for q in dev_q}
+        hybrid_full = compute_retrieval_stats(dev_q, hybrid_preds)
+        hybrid_500 = compute_retrieval_stats(dev_q, hybrid_preds, dev_500_set)
+        saved_preds["1. Hybrid Baseline (Top-2 RRF)"] = hybrid_preds
+        summary["core_baselines"]["Hybrid RRF"] = {"full": hybrid_full, "dev_500": hybrid_500}
+        print(f"Hybrid RRF | R@2: {hybrid_full['all_R@2']:.2f}% | PairEM: {hybrid_full['all_PairEM']:.2f}%")
 
     for row_name, model_key, kwargs in ablation:
         if model_key is None:
@@ -132,7 +143,6 @@ def main():
     out_path = RESULTS_DIR / "eval_retrieval_results.json"
     out_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print(f"Saved JSON results to {out_path}")
-
 
 if __name__ == "__main__":
     main()
