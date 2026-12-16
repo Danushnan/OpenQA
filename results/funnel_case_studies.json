@@ -1,32 +1,61 @@
 {
-  "comparison_2dpp_win": [
+  "c_2d_win": [
     {
       "qid": "5adc53f75542996e6852530a",
       "idx": 59,
       "type": "comparison",
       "question": "Are both Cypress and Ajuga genera?",
       "gold_answer": "no",
-      "row5_pred_answer": "no",
+      "row5_pred_answer": "",
       "gold_titles": [
         "Cypress",
         "Ajuga"
       ],
       "row4_top2_titles": [
-        "Ajugeae",
-        "Cypress"
+        "Cypress-pine",
+        "Ajuga"
       ],
       "row5_top2_titles": [
         "Ajuga",
         "Cypress"
       ],
       "stage_flags_row5": {
-        "s1_top50_both": true,
-        "s1_seed8_anchor": true,
-        "s2_union_both": true,
-        "s3_top2_both": true,
-        "fail_s1_no_seed": false,
-        "fail_s2_hop2_miss": false,
-        "fail_s3_rank_miss": false
+        "s1_t50b": true,
+        "s1_sd8_anchor": true,
+        "s2_un_b": true,
+        "s3_t2_b": true,
+        "f_s1_nsd": false,
+        "f_s2h2_m": false,
+        "fail_s3_rm": false
+      }
+    },
+    {
+      "qid": "5abc8620554299700f9d78e2",
+      "idx": 370,
+      "type": "comparison",
+      "question": "What type of media does Bitter Jester and Sicko have in common?",
+      "gold_answer": "documentary",
+      "row5_pred_answer": "",
+      "gold_titles": [
+        "Sicko",
+        "Bitter Jester"
+      ],
+      "row4_top2_titles": [
+        "Hollywood Outlaw Movie",
+        "Bitter Jester"
+      ],
+      "row5_top2_titles": [
+        "Sicko",
+        "Bitter Jester"
+      ],
+      "stage_flags_row5": {
+        "s1_t50b": true,
+        "s1_sd8_anchor": true,
+        "s2_un_b": true,
+        "s3_t2_b": true,
+        "f_s1_nsd": false,
+        "f_s2h2_m": false,
+        "fail_s3_rm": false
       }
     },
     {
@@ -35,10 +64,10 @@
       "type": "comparison",
       "question": "Which game was released first, Icehouse pieces or Kill Doctor Lucky?",
       "gold_answer": "Icehouse pieces",
-      "row5_pred_answer": "Icehouse pieces",
+      "row5_pred_answer": "",
       "gold_titles": [
-        "Kill Doctor Lucky",
-        "Icehouse pieces"
+        "Icehouse pieces",
+        "Kill Doctor Lucky"
       ],
       "row4_top2_titles": [
         "IceTowers",
@@ -49,71 +78,42 @@
         "Icehouse pieces"
       ],
       "stage_flags_row5": {
-        "s1_top50_both": true,
-        "s1_seed8_anchor": true,
-        "s2_union_both": true,
-        "s3_top2_both": true,
-        "fail_s1_no_seed": false,
-        "fail_s2_hop2_miss": false,
-        "fail_s3_rank_miss": false
+        "s1_t50b": true,
+        "s1_sd8_anchor": true,
+        "s2_un_b": true,
+        "s3_t2_b": true,
+        "f_s1_nsd": false,
+        "f_s2h2_m": false,
+        "fail_s3_rm": false
       }
     },
     {
-      "qid": "5a7cdcbf55429907fabef04f",
-      "idx": 775,
+      "qid": "5adf430e5542993a75d2645e",
+      "idx": 654,
       "type": "comparison",
-      "question": "Which film came out first, Still Kicking: Six Artistic Women of Project Arts & Longevity or Time Bombs?",
-      "gold_answer": "Still Kicking: Six Artistic Women of Project Arts & Longevity",
-      "row5_pred_answer": "Still Kicking",
+      "question": "Which canal, Miami Canal or Dundee Canal, also supplies hydro-power and water for manufacturing?",
+      "gold_answer": "Dundee Canal",
+      "row5_pred_answer": "",
       "gold_titles": [
-        "Still Kicking (film)",
-        "Time Bombs"
+        "Miami Canal",
+        "Dundee Canal"
       ],
       "row4_top2_titles": [
-        "Still Kicking: The Fabulous Palm Springs Follies",
-        "Still Kicking (film)"
+        "Dundee Canal",
+        "Miami and Erie Canal"
       ],
       "row5_top2_titles": [
-        "Time Bombs",
-        "Still Kicking (film)"
+        "Dundee Canal",
+        "Miami Canal"
       ],
       "stage_flags_row5": {
-        "s1_top50_both": true,
-        "s1_seed8_anchor": true,
-        "s2_union_both": true,
-        "s3_top2_both": true,
-        "fail_s1_no_seed": false,
-        "fail_s2_hop2_miss": false,
-        "fail_s3_rank_miss": false
-      }
-    },
-    {
-      "qid": "5a7652435542992d0ec060a5",
-      "idx": 1045,
-      "type": "comparison",
-      "question": "Who was the first Russian composer to make a lasting impression internationally, Alessandro Scarlatti or Pyotr Ilyich Tchaikovsky?",
-      "gold_answer": "Pyotr Ilyich Tchaikovsky",
-      "row5_pred_answer": "Pyotr Ilyich Tchaikovsky",
-      "gold_titles": [
-        "Pyotr Ilyich Tchaikovsky",
-        "Alessandro Scarlatti"
-      ],
-      "row4_top2_titles": [
-        "Pyotr Ilyich Tchaikovsky",
-        "Pyotr Ilyich Tchaikovsky"
-      ],
-      "row5_top2_titles": [
-        "Pyotr Ilyich Tchaikovsky",
-        "Alessandro Scarlatti"
-      ],
-      "stage_flags_row5": {
-        "s1_top50_both": true,
-        "s1_seed8_anchor": true,
-        "s2_union_both": true,
-        "s3_top2_both": true,
-        "fail_s1_no_seed": false,
-        "fail_s2_hop2_miss": false,
-        "fail_s3_rank_miss": false
+        "s1_t50b": true,
+        "s1_sd8_anchor": true,
+        "s2_un_b": true,
+        "s3_t2_b": true,
+        "f_s1_nsd": false,
+        "f_s2h2_m": false,
+        "fail_s3_rm": false
       }
     },
     {
@@ -122,10 +122,10 @@
       "type": "comparison",
       "question": "Were Gregory La Cava and Mike Judge both actors? ",
       "gold_answer": "no",
-      "row5_pred_answer": "no",
+      "row5_pred_answer": "",
       "gold_titles": [
-        "Mike Judge",
-        "Gregory La Cava"
+        "Gregory La Cava",
+        "Mike Judge"
       ],
       "row4_top2_titles": [
         "The Age of Consent (film)",
@@ -136,73 +136,44 @@
         "Gregory La Cava"
       ],
       "stage_flags_row5": {
-        "s1_top50_both": true,
-        "s1_seed8_anchor": true,
-        "s2_union_both": true,
-        "s3_top2_both": true,
-        "fail_s1_no_seed": false,
-        "fail_s2_hop2_miss": false,
-        "fail_s3_rank_miss": false
+        "s1_t50b": true,
+        "s1_sd8_anchor": true,
+        "s2_un_b": true,
+        "s3_t2_b": true,
+        "f_s1_nsd": false,
+        "f_s2h2_m": false,
+        "fail_s3_rm": false
       }
     }
   ],
-  "bridge_stage2_rescue": [
+  "b_s2_r": [
     {
       "qid": "5ae0b68e55429906c02daafb",
       "idx": 2002,
       "type": "bridge",
       "question": "Who wrote the jukebox musical depicting the recording session between the \"King of Rock and Roll\" and 3 other famous musicians?",
       "gold_answer": "Floyd Mutrux and Colin Escott",
-      "row5_pred_answer": "Floyd Mutrux and Colin Escott",
+      "row5_pred_answer": "",
       "gold_titles": [
-        "Million Dollar Quartet (musical)",
-        "Elvis Presley"
+        "Elvis Presley",
+        "Million Dollar Quartet (musical)"
       ],
       "row4_top2_titles": [
         "Million Dollar Quartet (musical)",
-        "Elvis Presley"
+        "Elvis (musical)"
       ],
       "row5_top2_titles": [
         "Million Dollar Quartet (musical)",
         "Elvis Presley"
       ],
       "stage_flags_row5": {
-        "s1_top50_both": false,
-        "s1_seed8_anchor": true,
-        "s2_union_both": true,
-        "s3_top2_both": true,
-        "fail_s1_no_seed": false,
-        "fail_s2_hop2_miss": false,
-        "fail_s3_rank_miss": false
-      }
-    },
-    {
-      "qid": "5a72a9145542994cef4bc3c1",
-      "idx": 2422,
-      "type": "bridge",
-      "question": "Which player signed to Bayern Munich before the 2012-2013 season was known mostly as a central defender?",
-      "gold_answer": "Dante",
-      "row5_pred_answer": "Dante",
-      "gold_titles": [
-        "2012\u201313 FC Bayern Munich season",
-        "Dante (footballer)"
-      ],
-      "row4_top2_titles": [
-        "2012\u201313 FC Bayern Munich season",
-        "Javi Mart\u00ednez"
-      ],
-      "row5_top2_titles": [
-        "2012\u201313 FC Bayern Munich season",
-        "Dante (footballer)"
-      ],
-      "stage_flags_row5": {
-        "s1_top50_both": false,
-        "s1_seed8_anchor": true,
-        "s2_union_both": true,
-        "s3_top2_both": true,
-        "fail_s1_no_seed": false,
-        "fail_s2_hop2_miss": false,
-        "fail_s3_rank_miss": false
+        "s1_t50b": false,
+        "s1_sd8_anchor": true,
+        "s2_un_b": true,
+        "s3_t2_b": true,
+        "f_s1_nsd": false,
+        "f_s2h2_m": false,
+        "fail_s3_rm": false
       }
     },
     {
@@ -211,7 +182,7 @@
       "type": "bridge",
       "question": "On what continent is the business port that was struck by one of its worst typhoons in history on 2 September 1937?",
       "gold_answer": "Eurasia",
-      "row5_pred_answer": "Asia",
+      "row5_pred_answer": "",
       "gold_titles": [
         "History of Hong Kong",
         "1937 Great Hong Kong typhoon"
@@ -225,229 +196,24 @@
         "History of Hong Kong"
       ],
       "stage_flags_row5": {
-        "s1_top50_both": false,
-        "s1_seed8_anchor": true,
-        "s2_union_both": true,
-        "s3_top2_both": true,
-        "fail_s1_no_seed": false,
-        "fail_s2_hop2_miss": false,
-        "fail_s3_rank_miss": false
+        "s1_t50b": false,
+        "s1_sd8_anchor": true,
+        "s2_un_b": true,
+        "s3_t2_b": true,
+        "f_s1_nsd": false,
+        "f_s2h2_m": false,
+        "fail_s3_rm": false
       }
     }
   ],
-  "bridge_stage2_hop2_failure": [
-    {
-      "qid": "5a722b8655429971e9dc9329",
-      "idx": 25,
-      "type": "bridge",
-      "question": "Who was the writer of These Boots Are Made for Walkin' and who died in 2007?",
-      "gold_answer": "Barton Lee Hazlewood",
-      "row5_pred_answer": "Lee Hazlewood",
-      "gold_titles": [
-        "These Boots Are Made for Walkin'",
-        "Lee Hazlewood"
-      ],
-      "row4_top2_titles": [
-        "Boots (album)",
-        "These Boots Are Made for Walkin'"
-      ],
-      "row5_top2_titles": [
-        "These Boots Are Made for Walkin'",
-        "Sharon Sheeley"
-      ],
-      "stage_flags_row5": {
-        "s1_top50_both": false,
-        "s1_seed8_anchor": true,
-        "s2_union_both": false,
-        "s3_top2_both": false,
-        "fail_s1_no_seed": false,
-        "fail_s2_hop2_miss": true,
-        "fail_s3_rank_miss": false
-      }
-    },
-    {
-      "qid": "5a74106b55429979e288289e",
-      "idx": 41,
-      "type": "bridge",
-      "question": "Where is the company that Sachin Warrier worked for as a software engineer headquartered? ",
-      "gold_answer": "Mumbai",
-      "row5_pred_answer": "Bangalore",
-      "gold_titles": [
-        "Tata Consultancy Services",
-        "Sachin Warrier"
-      ],
-      "row4_top2_titles": [
-        "Sachin Bansal",
-        "Software industry in Karnataka"
-      ],
-      "row5_top2_titles": [
-        "Sachin Warrier",
-        "Samsung R&amp;D Institute India, Bangalore"
-      ],
-      "stage_flags_row5": {
-        "s1_top50_both": false,
-        "s1_seed8_anchor": true,
-        "s2_union_both": false,
-        "s3_top2_both": false,
-        "fail_s1_no_seed": false,
-        "fail_s2_hop2_miss": true,
-        "fail_s3_rank_miss": false
-      }
-    },
-    {
-      "qid": "5a79311755429970f5fffe67",
-      "idx": 42,
-      "type": "bridge",
-      "question": "A Japanese manga series based on a 16 year old high school student Ichitaka Seto, is written and illustrated by someone born in what year?",
-      "gold_answer": "1962",
-      "row5_pred_answer": "1959",
-      "gold_titles": [
-        "I&quot;s",
-        "Masakazu Katsura"
-      ],
-      "row4_top2_titles": [
-        "I&quot;s",
-        "Eiki Eiki"
-      ],
-      "row5_top2_titles": [
-        "I&quot;s",
-        "Masaya Tokuhiro"
-      ],
-      "stage_flags_row5": {
-        "s1_top50_both": false,
-        "s1_seed8_anchor": true,
-        "s2_union_both": false,
-        "s3_top2_both": false,
-        "fail_s1_no_seed": false,
-        "fail_s2_hop2_miss": true,
-        "fail_s3_rank_miss": false
-      }
-    },
-    {
-      "qid": "5add61d65542995b365fab21",
-      "idx": 47,
-      "type": "bridge",
-      "question": "What type of forum did a former Soviet statesman initiate?",
-      "gold_answer": "Organizations could come together to address global issues",
-      "row5_pred_answer": "no",
-      "gold_titles": [
-        "World Summit of Nobel Peace Laureates",
-        "Mikhail Gorbachev"
-      ],
-      "row4_top2_titles": [
-        "New Forum",
-        "Perestroika"
-      ],
-      "row5_top2_titles": [
-        "RLLMUK",
-        "Sergei Aksenov"
-      ],
-      "stage_flags_row5": {
-        "s1_top50_both": false,
-        "s1_seed8_anchor": true,
-        "s2_union_both": false,
-        "s3_top2_both": false,
-        "fail_s1_no_seed": false,
-        "fail_s2_hop2_miss": true,
-        "fail_s3_rank_miss": false
-      }
-    },
-    {
-      "qid": "5a8a43eb5542996c9b8d5e82",
-      "idx": 55,
-      "type": "bridge",
-      "question": "Which Australian city founded in 1838 contains a boarding school opened by a Prime Minister of Australia and named after a school in London of the same name.",
-      "gold_answer": "Marion, South Australia",
-      "row5_pred_answer": "Adelaide",
-      "gold_titles": [
-        "Marion, South Australia",
-        "Westminster School, Adelaide"
-      ],
-      "row4_top2_titles": [
-        "Westminster School, Adelaide",
-        "Westminster School, Adelaide"
-      ],
-      "row5_top2_titles": [
-        "Westminster School, Adelaide",
-        "Admiralty House, Sydney"
-      ],
-      "stage_flags_row5": {
-        "s1_top50_both": false,
-        "s1_seed8_anchor": true,
-        "s2_union_both": false,
-        "s3_top2_both": false,
-        "fail_s1_no_seed": false,
-        "fail_s2_hop2_miss": true,
-        "fail_s3_rank_miss": false
-      }
-    }
-  ],
-  "bridge_stage3_ranking_failure": [
-    {
-      "qid": "5a8c7595554299585d9e36b6",
-      "idx": 1,
-      "type": "bridge",
-      "question": "What government position was held by the woman who portrayed Corliss Archer in the film Kiss and Tell?",
-      "gold_answer": "Chief of Protocol",
-      "row5_pred_answer": "none",
-      "gold_titles": [
-        "Kiss and Tell (1945 film)",
-        "Shirley Temple"
-      ],
-      "row4_top2_titles": [
-        "A Kiss for Corliss",
-        "Nancy Reagan"
-      ],
-      "row5_top2_titles": [
-        "Kiss and Tell (1945 film)",
-        "List of First Ladies of the United States"
-      ],
-      "stage_flags_row5": {
-        "s1_top50_both": false,
-        "s1_seed8_anchor": true,
-        "s2_union_both": true,
-        "s3_top2_both": false,
-        "fail_s1_no_seed": false,
-        "fail_s2_hop2_miss": false,
-        "fail_s3_rank_miss": true
-      }
-    },
-    {
-      "qid": "5a85ea095542994775f606a8",
-      "idx": 2,
-      "type": "bridge",
-      "question": "What science fantasy young adult series, told in first person, has a set of companion books narrating the stories of enslaved worlds and alien species?",
-      "gold_answer": "Animorphs",
-      "row5_pred_answer": "Animorphs",
-      "gold_titles": [
-        "Animorphs",
-        "The Hork-Bajir Chronicles"
-      ],
-      "row4_top2_titles": [
-        "The Hork-Bajir Chronicles",
-        "Animorphs"
-      ],
-      "row5_top2_titles": [
-        "The Hork-Bajir Chronicles",
-        "Speculative fiction by writers of color"
-      ],
-      "stage_flags_row5": {
-        "s1_top50_both": true,
-        "s1_seed8_anchor": true,
-        "s2_union_both": true,
-        "s3_top2_both": false,
-        "fail_s1_no_seed": false,
-        "fail_s2_hop2_miss": false,
-        "fail_s3_rank_miss": true
-      }
-    },
+  "b_s2_h2_f": [
     {
       "qid": "5a8e3ea95542995a26add48d",
       "idx": 4,
       "type": "bridge",
       "question": "The director of the romantic comedy \"Big Stone Gap\" is based in what New York city?",
       "gold_answer": "Greenwich Village, New York City",
-      "row5_pred_answer": "no",
+      "row5_pred_answer": "",
       "gold_titles": [
         "Big Stone Gap (film)",
         "Adriana Trigiani"
@@ -458,16 +224,192 @@
       ],
       "row5_top2_titles": [
         "Big Stone Gap (film)",
-        "Justin Theroux"
+        "Gregory Nava"
       ],
       "stage_flags_row5": {
-        "s1_top50_both": false,
-        "s1_seed8_anchor": true,
-        "s2_union_both": true,
-        "s3_top2_both": false,
-        "fail_s1_no_seed": false,
-        "fail_s2_hop2_miss": false,
-        "fail_s3_rank_miss": true
+        "s1_t50b": false,
+        "s1_sd8_anchor": true,
+        "s2_un_b": false,
+        "s3_t2_b": false,
+        "f_s1_nsd": false,
+        "f_s2h2_m": true,
+        "fail_s3_rm": false
+      }
+    },
+    {
+      "qid": "5a7571135542992d0ec05f98",
+      "idx": 39,
+      "type": "bridge",
+      "question": "Ralph Hefferline was a psychology professor at a university that is located in what city?",
+      "gold_answer": "New York City",
+      "row5_pred_answer": "",
+      "gold_titles": [
+        "Columbia University",
+        "Ralph Hefferline"
+      ],
+      "row4_top2_titles": [
+        "Ralph Hefferline",
+        "University at Albany, SUNY"
+      ],
+      "row5_top2_titles": [
+        "Ralph Hefferline",
+        "List of colleges and universities in Maine"
+      ],
+      "stage_flags_row5": {
+        "s1_t50b": false,
+        "s1_sd8_anchor": true,
+        "s2_un_b": false,
+        "s3_t2_b": false,
+        "f_s1_nsd": false,
+        "f_s2h2_m": true,
+        "fail_s3_rm": false
+      }
+    },
+    {
+      "qid": "5a79311755429970f5fffe67",
+      "idx": 42,
+      "type": "bridge",
+      "question": "A Japanese manga series based on a 16 year old high school student Ichitaka Seto, is written and illustrated by someone born in what year?",
+      "gold_answer": "1962",
+      "row5_pred_answer": "",
+      "gold_titles": [
+        "I&quot;s",
+        "Masakazu Katsura"
+      ],
+      "row4_top2_titles": [
+        "I&quot;s",
+        "Eiki Eiki"
+      ],
+      "row5_top2_titles": [
+        "I&quot;s",
+        "Sunao Hari"
+      ],
+      "stage_flags_row5": {
+        "s1_t50b": false,
+        "s1_sd8_anchor": true,
+        "s2_un_b": false,
+        "s3_t2_b": false,
+        "f_s1_nsd": false,
+        "f_s2h2_m": true,
+        "fail_s3_rm": false
+      }
+    },
+    {
+      "qid": "5add61d65542995b365fab21",
+      "idx": 47,
+      "type": "bridge",
+      "question": "What type of forum did a former Soviet statesman initiate?",
+      "gold_answer": "Organizations could come together to address global issues",
+      "row5_pred_answer": "",
+      "gold_titles": [
+        "World Summit of Nobel Peace Laureates",
+        "Mikhail Gorbachev"
+      ],
+      "row4_top2_titles": [
+        "New Forum",
+        "Eduard Limonov"
+      ],
+      "row5_top2_titles": [
+        "New Forum",
+        "Anastas Mikoyan"
+      ],
+      "stage_flags_row5": {
+        "s1_t50b": false,
+        "s1_sd8_anchor": true,
+        "s2_un_b": false,
+        "s3_t2_b": false,
+        "f_s1_nsd": false,
+        "f_s2h2_m": true,
+        "fail_s3_rm": false
+      }
+    },
+    {
+      "qid": "5a8a43eb5542996c9b8d5e82",
+      "idx": 55,
+      "type": "bridge",
+      "question": "Which Australian city founded in 1838 contains a boarding school opened by a Prime Minister of Australia and named after a school in London of the same name.",
+      "gold_answer": "Marion, South Australia",
+      "row5_pred_answer": "",
+      "gold_titles": [
+        "Marion, South Australia",
+        "Westminster School, Adelaide"
+      ],
+      "row4_top2_titles": [
+        "Westminster School, Adelaide",
+        "Westminster School, Adelaide"
+      ],
+      "row5_top2_titles": [
+        "Westminster School, Adelaide",
+        "Palmerston, Northern Territory"
+      ],
+      "stage_flags_row5": {
+        "s1_t50b": false,
+        "s1_sd8_anchor": true,
+        "s2_un_b": false,
+        "s3_t2_b": false,
+        "f_s1_nsd": false,
+        "f_s2h2_m": true,
+        "fail_s3_rm": false
+      }
+    }
+  ],
+  "b_s3_rf": [
+    {
+      "qid": "5a8c7595554299585d9e36b6",
+      "idx": 1,
+      "type": "bridge",
+      "question": "What government position was held by the woman who portrayed Corliss Archer in the film Kiss and Tell?",
+      "gold_answer": "Chief of Protocol",
+      "row5_pred_answer": "",
+      "gold_titles": [
+        "Shirley Temple",
+        "Kiss and Tell (1945 film)"
+      ],
+      "row4_top2_titles": [
+        "Kiss and Tell (1945 film)",
+        "Nancy Reagan"
+      ],
+      "row5_top2_titles": [
+        "Kiss and Tell (1945 film)",
+        "Hillary Clinton's tenure as Secretary of State"
+      ],
+      "stage_flags_row5": {
+        "s1_t50b": false,
+        "s1_sd8_anchor": true,
+        "s2_un_b": true,
+        "s3_t2_b": false,
+        "f_s1_nsd": false,
+        "f_s2h2_m": false,
+        "fail_s3_rm": true
+      }
+    },
+    {
+      "qid": "5a85ea095542994775f606a8",
+      "idx": 2,
+      "type": "bridge",
+      "question": "What science fantasy young adult series, told in first person, has a set of companion books narrating the stories of enslaved worlds and alien species?",
+      "gold_answer": "Animorphs",
+      "row5_pred_answer": "",
+      "gold_titles": [
+        "The Hork-Bajir Chronicles",
+        "Animorphs"
+      ],
+      "row4_top2_titles": [
+        "The Hork-Bajir Chronicles",
+        "Animorphs"
+      ],
+      "row5_top2_titles": [
+        "The Hork-Bajir Chronicles",
+        "Speculative fiction by writers of color"
+      ],
+      "stage_flags_row5": {
+        "s1_t50b": true,
+        "s1_sd8_anchor": true,
+        "s2_un_b": true,
+        "s3_t2_b": false,
+        "f_s1_nsd": false,
+        "f_s2h2_m": false,
+        "fail_s3_rm": true
       }
     },
     {
@@ -476,10 +418,10 @@
       "type": "bridge",
       "question": "2014 S/S is the debut album of a South Korean boy group that was formed by who?",
       "gold_answer": "YG Entertainment",
-      "row5_pred_answer": "YG Entertainment",
+      "row5_pred_answer": "",
       "gold_titles": [
-        "Winner (band)",
-        "2014 S/S"
+        "2014 S/S",
+        "Winner (band)"
       ],
       "row4_top2_titles": [
         "Winner (band)",
@@ -490,13 +432,13 @@
         "2014 S/S"
       ],
       "stage_flags_row5": {
-        "s1_top50_both": true,
-        "s1_seed8_anchor": true,
-        "s2_union_both": true,
-        "s3_top2_both": false,
-        "fail_s1_no_seed": false,
-        "fail_s2_hop2_miss": false,
-        "fail_s3_rank_miss": true
+        "s1_t50b": true,
+        "s1_sd8_anchor": true,
+        "s2_un_b": true,
+        "s3_t2_b": false,
+        "f_s1_nsd": false,
+        "f_s2h2_m": false,
+        "fail_s3_rm": true
       }
     },
     {
@@ -505,7 +447,7 @@
       "type": "bridge",
       "question": "The arena where the Lewiston Maineiacs played their home games can seat how many people?",
       "gold_answer": "3,677 seated",
-      "row5_pred_answer": "10,407",
+      "row5_pred_answer": "",
       "gold_titles": [
         "Androscoggin Bank Colis\u00e9e",
         "Lewiston Maineiacs"
@@ -516,47 +458,163 @@
       ],
       "row5_top2_titles": [
         "Lewiston Maineiacs",
-        "Veterans Memorial Coliseum (Portland, Oregon)"
+        "Merrill Auditorium"
       ],
       "stage_flags_row5": {
-        "s1_top50_both": true,
-        "s1_seed8_anchor": true,
-        "s2_union_both": true,
-        "s3_top2_both": false,
-        "fail_s1_no_seed": false,
-        "fail_s2_hop2_miss": false,
-        "fail_s3_rank_miss": true
+        "s1_t50b": true,
+        "s1_sd8_anchor": true,
+        "s2_un_b": true,
+        "s3_t2_b": false,
+        "f_s1_nsd": false,
+        "f_s2h2_m": false,
+        "fail_s3_rm": true
+      }
+    },
+    {
+      "qid": "5a7bbb64554299042af8f7cc",
+      "idx": 8,
+      "type": "bridge",
+      "question": "Who is older, Annie Morton or Terry Richardson?",
+      "gold_answer": "Terry Richardson",
+      "row5_pred_answer": "",
+      "gold_titles": [
+        "Annie Morton",
+        "Terry Richardson"
+      ],
+      "row4_top2_titles": [
+        "Terry Richardson",
+        "Alicia Morton"
+      ],
+      "row5_top2_titles": [
+        "Lady Gaga x Terry Richardson",
+        "Alicia Morton"
+      ],
+      "stage_flags_row5": {
+        "s1_t50b": true,
+        "s1_sd8_anchor": true,
+        "s2_un_b": true,
+        "s3_t2_b": false,
+        "f_s1_nsd": false,
+        "f_s2h2_m": false,
+        "fail_s3_rm": true
       }
     }
   ],
-  "stage1_no_seed_failure": [
+  "s1_nsdf": [
+    {
+      "qid": "5a8e1027554299653c1aa15f",
+      "idx": 50,
+      "type": "bridge",
+      "question": "Which year and which conference was the 14th season for this conference as part of the NCAA Division that the Colorado Buffaloes played in with a record of 2-6 in conference play?",
+      "gold_answer": "2009 Big 12 Conference",
+      "row5_pred_answer": "",
+      "gold_titles": [
+        "2009 Colorado Buffaloes football team",
+        "2009 Big 12 Conference football season"
+      ],
+      "row4_top2_titles": [
+        "2014 Colorado Buffaloes football team",
+        "Pac-12 Conference"
+      ],
+      "row5_top2_titles": [
+        "2015 Colorado Buffaloes football team",
+        "ECAC Hockey"
+      ],
+      "stage_flags_row5": {
+        "s1_t50b": true,
+        "s1_sd8_anchor": false,
+        "s2_un_b": true,
+        "s3_t2_b": false,
+        "f_s1_nsd": true,
+        "f_s2h2_m": false,
+        "fail_s3_rm": true
+      }
+    },
+    {
+      "qid": "5a77724455429972597f153e",
+      "idx": 52,
+      "type": "bridge",
+      "question": "What race track in the midwest hosts a 500 mile race eavery May?",
+      "gold_answer": "Indianapolis Motor Speedway",
+      "row5_pred_answer": "",
+      "gold_titles": [
+        "Indianapolis Motor Speedway",
+        "1957 Indianapolis 500"
+      ],
+      "row4_top2_titles": [
+        "Cedar Lake Speedway",
+        "La Crosse Fairgrounds Speedway"
+      ],
+      "row5_top2_titles": [
+        "La Crosse Fairgrounds Speedway",
+        "1955 Indianapolis 500"
+      ],
+      "stage_flags_row5": {
+        "s1_t50b": false,
+        "s1_sd8_anchor": false,
+        "s2_un_b": true,
+        "s3_t2_b": false,
+        "f_s1_nsd": true,
+        "f_s2h2_m": false,
+        "fail_s3_rm": true
+      }
+    },
+    {
+      "qid": "5a87c13f5542996e4f30890c",
+      "idx": 53,
+      "type": "bridge",
+      "question": "In what city did the \"Prince of tenors\" star in a film based on an opera by Giacomo Puccini?",
+      "gold_answer": "Rome",
+      "row5_pred_answer": "",
+      "gold_titles": [
+        "Tosca (1956 film)",
+        "Franco Corelli"
+      ],
+      "row4_top2_titles": [
+        "Puccini (film)",
+        "Jacopo Puccini"
+      ],
+      "row5_top2_titles": [
+        "Puccini (film)",
+        "Gaspare Pacchierotti"
+      ],
+      "stage_flags_row5": {
+        "s1_t50b": true,
+        "s1_sd8_anchor": false,
+        "s2_un_b": true,
+        "s3_t2_b": false,
+        "f_s1_nsd": true,
+        "f_s2h2_m": false,
+        "fail_s3_rm": true
+      }
+    },
     {
       "qid": "5a74c85055429916b0164218",
       "idx": 178,
       "type": "bridge",
       "question": "Born on 6 March 1937, this man was also a citizen of the United Kingdom.",
       "gold_answer": "Alistair Grant",
-      "row5_pred_answer": "Northern Ireland",
+      "row5_pred_answer": "",
       "gold_titles": [
-        "British people",
-        "Alistair Grant"
+        "Alistair Grant",
+        "British people"
       ],
       "row4_top2_titles": [
         "Robin Bailie",
-        "Gordon Brown"
+        "Peter Robinson (Northern Ireland politician)"
       ],
       "row5_top2_titles": [
         "Robin Bailie",
         "Visa requirements for British citizens"
       ],
       "stage_flags_row5": {
-        "s1_top50_both": false,
-        "s1_seed8_anchor": false,
-        "s2_union_both": false,
-        "s3_top2_both": false,
-        "fail_s1_no_seed": true,
-        "fail_s2_hop2_miss": false,
-        "fail_s3_rank_miss": false
+        "s1_t50b": false,
+        "s1_sd8_anchor": false,
+        "s2_un_b": false,
+        "s3_t2_b": false,
+        "f_s1_nsd": true,
+        "f_s2h2_m": false,
+        "fail_s3_rm": false
       }
     },
     {
@@ -565,10 +623,10 @@
       "type": "bridge",
       "question": "Considered the strongest recorded tropical cyclone, which cyclone had a film made about it in 2007?",
       "gold_answer": "1999 Odisha cyclone",
-      "row5_pred_answer": "no",
+      "row5_pred_answer": "",
       "gold_titles": [
-        "1999 Odisha cyclone",
-        "Kathantara"
+        "Kathantara",
+        "1999 Odisha cyclone"
       ],
       "row4_top2_titles": [
         "2001 India cyclone",
@@ -579,100 +637,13 @@
         "Cyclone Gonu"
       ],
       "stage_flags_row5": {
-        "s1_top50_both": false,
-        "s1_seed8_anchor": false,
-        "s2_union_both": false,
-        "s3_top2_both": false,
-        "fail_s1_no_seed": true,
-        "fail_s2_hop2_miss": false,
-        "fail_s3_rank_miss": false
-      }
-    },
-    {
-      "qid": "5ac2bbd0554299218029db09",
-      "idx": 226,
-      "type": "bridge",
-      "question": "The author of The Thing of It Is... is what Nationality?",
-      "gold_answer": "American",
-      "row5_pred_answer": "not provided",
-      "gold_titles": [
-        "The Thing of It Is...",
-        "William Goldman"
-      ],
-      "row4_top2_titles": [
-        "A Thing of Beauty",
-        "The Thing of It Is..."
-      ],
-      "row5_top2_titles": [
-        "The Thing About Men",
-        "Deborah Cook (philosopher)"
-      ],
-      "stage_flags_row5": {
-        "s1_top50_both": false,
-        "s1_seed8_anchor": false,
-        "s2_union_both": false,
-        "s3_top2_both": false,
-        "fail_s1_no_seed": true,
-        "fail_s2_hop2_miss": false,
-        "fail_s3_rank_miss": false
-      }
-    },
-    {
-      "qid": "5a8b770f5542995d1e6f13a7",
-      "idx": 330,
-      "type": "bridge",
-      "question": "Where is the singer of \"B Boy\" raised?",
-      "gold_answer": "Philadelphia",
-      "row5_pred_answer": "Chicago",
-      "gold_titles": [
-        "Meek Mill",
-        "B Boy (song)"
-      ],
-      "row4_top2_titles": [
-        "Carl Henry (singer)",
-        "Ghetto Story (song)"
-      ],
-      "row5_top2_titles": [
-        "Carl Henry (singer)",
-        "Danny Boy (singer)"
-      ],
-      "stage_flags_row5": {
-        "s1_top50_both": false,
-        "s1_seed8_anchor": false,
-        "s2_union_both": false,
-        "s3_top2_both": false,
-        "fail_s1_no_seed": true,
-        "fail_s2_hop2_miss": false,
-        "fail_s3_rank_miss": false
-      }
-    },
-    {
-      "qid": "5ab48c325542996a3a969f93",
-      "idx": 393,
-      "type": "bridge",
-      "question": "In which county is the English king Harold Godwinson buried?",
-      "gold_answer": "Essex",
-      "row5_pred_answer": "Essex",
-      "gold_titles": [
-        "Waltham Abbey Church",
-        "Edith Walks"
-      ],
-      "row4_top2_titles": [
-        "Harold Godwinson",
-        "Harold Godwinson"
-      ],
-      "row5_top2_titles": [
-        "Leofwine Godwinson",
-        "Royal Saxon tomb in Prittlewell"
-      ],
-      "stage_flags_row5": {
-        "s1_top50_both": false,
-        "s1_seed8_anchor": false,
-        "s2_union_both": false,
-        "s3_top2_both": false,
-        "fail_s1_no_seed": true,
-        "fail_s2_hop2_miss": false,
-        "fail_s3_rank_miss": false
+        "s1_t50b": false,
+        "s1_sd8_anchor": false,
+        "s2_un_b": false,
+        "s3_t2_b": false,
+        "f_s1_nsd": true,
+        "f_s2h2_m": false,
+        "fail_s3_rm": false
       }
     }
   ]

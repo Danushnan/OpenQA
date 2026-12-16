@@ -18,14 +18,13 @@ SCRIPT_PREPARE = PIPELINE_DIR / "prepare_artifacts.py"
 SCRIPT_TRAIN = PIPELINE_DIR / "train_hop2.py"
 SCRIPT_EVAL_RET = PIPELINE_DIR / "eval_retrieval.py"
 SCRIPT_EVAL_QA = PIPELINE_DIR / "eval_qa.py"
-SCRIPT_ANALYSIS = PIPELINE_DIR / "analysis.py"
-
+SCRIPT_ANALYSIS = PIPELINE_DIR / "eval_stages.py"
 TAG_TO_PRED_KEY = {
     "row5_2dpp": "5. + Closed-Form 2-DPP (Full)",
     "row1_hybrid": "1. Hybrid Baseline (Top-2 RRF)",
-    "row2_kdpp": "2. + k-DPP Hop-1",
-    "row3_concat": "3. + Concat Hop-2",
-    "row4_res": "4. + Residual Null-Hop",
+    "row2_concat": "2. + Concat Hop-2 MLP [zq, zp1]",
+    "row3_residual": "3. + Residual Diff & Null-Hop",
+    "row4_kdpp": "4. + Diverse Hop-1 k-DPP (B=8)",
 }
 
 REQ_ARTIFACTS = [
