@@ -30,7 +30,7 @@ ablation = [
 
 
 
-def run_retriever(retriever, dev_q, dev_q_embs, rrf_rows, rrf_scores,):
+def run_retriever(retriever, dev_q, dev_q_embs, rrf_rows, rrf_scores):
     latencies_ms = []
     pred_map = {}
 

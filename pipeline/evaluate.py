@@ -42,12 +42,12 @@ REQ_ARTIFACTS = [
 ]
 
 
+
 def run_step(script_path, extra_args=()):
     print(f"Running {script_path.name}")
     t0 = time.perf_counter()
     subprocess.run([sys.executable, str(script_path), *extra_args], check=True)
     print(f"Done {script_path.name} ({(time.perf_counter() - t0) / 60:.2f}m)")
-
 
 def export_hotpotqa_official_preds(only_main=True):
     dev_q = json.loads((ARTIFACTS_DIR / "dev_queries.json").read_text(encoding="utf-8"))
@@ -67,7 +67,6 @@ def export_hotpotqa_official_preds(only_main=True):
         }
         official_path.write_text(json.dumps(official_data), encoding="utf-8")
         print(f"Saved {official_path.name}")
-
 
 def main():
     parser = argparse.ArgumentParser(description="Multi-Hop 2-DPP Pipeline Orchestrator")
@@ -103,7 +102,6 @@ def main():
 
     if not only_main:
         run_step(SCRIPT_ANALYSIS)
-
 
 if __name__ == "__main__":
     main()
